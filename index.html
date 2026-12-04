@@ -191,14 +191,14 @@
             <i id="sync-icon" class="fa-solid fa-arrows-rotate text-sm"></i>
           </button>
 
-          <!-- Setup GAS Button -->
-          <button onclick="openSetupModal()" title="Konfigurasi Google Apps Script & Database" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors border border-white/10">
+          <!-- Setup GAS Button (Hanya Tampil untuk Admin) -->
+          <button id="header-gas-btn" onclick="openSetupModal()" title="Konfigurasi Google Apps Script & Database" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors border border-white/10">
             <i class="fa-solid fa-database text-accent-400"></i>
             <span>Integrasi GAS</span>
           </button>
 
-          <!-- Settings Menu Button -->
-          <button onclick="openSettingsModal()" title="Pengaturan & Unduh index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors border border-white/10">
+          <!-- Settings Menu Button (Hanya Tampil untuk Admin) -->
+          <button id="header-settings-btn" onclick="openSettingsModal()" title="Pengaturan & Unduh index.html" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors border border-white/10">
             <i class="fa-solid fa-gear text-accent-400"></i>
             <span class="hidden md:inline">Pengaturan</span>
           </button>
@@ -234,10 +234,10 @@
       <button onclick="navigateTo('pengembalian'); toggleMobileMenu(false)" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-white/10 flex items-center gap-2.5">
         <i class="fa-solid fa-rotate-left w-5 text-accent-400"></i> Pengembalian Barang
       </button>
-      <button onclick="openSetupModal(); toggleMobileMenu(false)" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 flex items-center gap-2.5 text-accent-300">
+      <button id="mobile-gas-btn" onclick="openSetupModal(); toggleMobileMenu(false)" class="hidden w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 items-center gap-2.5 text-accent-300">
         <i class="fa-solid fa-database w-5"></i> Integrasi & Setup GAS
       </button>
-      <button onclick="openSettingsModal(); toggleMobileMenu(false)" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 flex items-center gap-2.5 text-accent-300">
+      <button id="mobile-settings-btn" onclick="openSettingsModal(); toggleMobileMenu(false)" class="hidden w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 items-center gap-2.5 text-accent-300">
         <i class="fa-solid fa-gear w-5"></i> Pengaturan & Unduh index.html
       </button>
     </div>
@@ -252,10 +252,10 @@
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-amber-900">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-circle-info text-amber-600"></i>
-          <span><strong>Mode Siap Konfigurasi:</strong> Hubungkan aplikasi dengan Google Spreadsheet SMP Negeri 9 Malang melalui Google Apps Script Web App.</span>
+          <span><strong>Mode Siap Konfigurasi:</strong> Hubungkan aplikasi dengan Google Spreadsheet SMP Negeri 9 Malang melalui Google Apps Script Web App (Khusus Admin).</span>
         </div>
         <button onclick="openSetupModal()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 transition-colors">
-          Hubungkan Sekarang
+          Login Admin & Hubungkan
         </button>
       </div>
     </div>
@@ -924,9 +924,17 @@
           <h2 class="text-xl font-extrabold">Dashboard Petugas Sarpras SMPN 9 Malang</h2>
           <p id="admin-user-display" class="text-xs text-navy-200 mt-0.5">-</p>
         </div>
-        <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold self-start sm:self-auto">
-          <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar Admin
-        </button>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button onclick="openSetupModal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition-colors">
+            <i class="fa-solid fa-database text-accent-400 mr-1"></i> Integrasi GAS
+          </button>
+          <button onclick="openSettingsModal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition-colors">
+            <i class="fa-solid fa-gear text-accent-400 mr-1"></i> Pengaturan
+          </button>
+          <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar Admin
+          </button>
+        </div>
       </div>
 
       <!-- Admin Navigation Tabs -->
@@ -1584,6 +1592,7 @@
       gasUrl: localStorage.getItem(CONFIG_KEY) || DEFAULT_GAS_URL,
       connected: false,
       adminSession: JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'),
+      pendingModal: null,
       inventaris: [],
       pengaduan: [],
       peminjaman: [],
@@ -1840,18 +1849,22 @@
        5. SETUP, SETTINGS & CONNECTION TEST
     ========================================================================= */
     function openSettingsModal() {
-      const isLoggedIn = Boolean(appState.adminSession);
+      if (!appState.adminSession) {
+        appState.pendingModal = 'modal-settings';
+        showToast('Akses terbatas: Silakan login sebagai Admin untuk membuka Pengaturan.', 'warning');
+        openModal('modal-login');
+        return;
+      }
+
       const lockedEl = document.getElementById('settings-auth-locked');
       const formEl = document.getElementById('settings-auth-form-wrap');
       if (lockedEl && formEl) {
-        lockedEl.classList.toggle('hidden', isLoggedIn);
-        formEl.classList.toggle('hidden', !isLoggedIn);
-        if (isLoggedIn) {
-          document.getElementById('set-new-username').value = appState.adminSession.username || '';
-          document.getElementById('set-curr-password').value = '';
-          document.getElementById('set-new-password').value = '';
-          document.getElementById('set-confirm-password').value = '';
-        }
+        lockedEl.classList.add('hidden');
+        formEl.classList.remove('hidden');
+        document.getElementById('set-new-username').value = appState.adminSession.username || '';
+        document.getElementById('set-curr-password').value = '';
+        document.getElementById('set-new-password').value = '';
+        document.getElementById('set-confirm-password').value = '';
       }
       openModal('modal-settings');
     }
@@ -1966,6 +1979,13 @@
     }
 
     function openSetupModal() {
+      if (!appState.adminSession) {
+        appState.pendingModal = 'modal-setup';
+        showToast('Akses terbatas: Silakan login sebagai Admin untuk membuka Integrasi GAS.', 'warning');
+        openModal('modal-login');
+        return;
+      }
+
       document.getElementById('setup-gas-url').value = appState.gasUrl;
       openModal('modal-setup');
     }
@@ -2551,12 +2571,52 @@
     }
 
     function updateAdminHeaderUI() {
+      const isLoggedIn = Boolean(appState.adminSession);
       const label = document.getElementById('header-admin-label');
-      if (appState.adminSession) {
+      const headerGasBtn = document.getElementById('header-gas-btn');
+      const headerSettingsBtn = document.getElementById('header-settings-btn');
+      const mobileGasBtn = document.getElementById('mobile-gas-btn');
+      const mobileSettingsBtn = document.getElementById('mobile-settings-btn');
+
+      if (isLoggedIn) {
         label.textContent = 'Panel Admin';
         document.getElementById('admin-user-display').textContent = `${appState.adminSession.nama} (${appState.adminSession.role})`;
+
+        if (headerGasBtn) {
+          headerGasBtn.classList.remove('hidden');
+          headerGasBtn.classList.add('hidden', 'sm:inline-flex');
+        }
+        if (headerSettingsBtn) {
+          headerSettingsBtn.classList.remove('hidden');
+          headerSettingsBtn.classList.add('inline-flex');
+        }
+        if (mobileGasBtn) {
+          mobileGasBtn.classList.remove('hidden');
+          mobileGasBtn.classList.add('flex');
+        }
+        if (mobileSettingsBtn) {
+          mobileSettingsBtn.classList.remove('hidden');
+          mobileSettingsBtn.classList.add('flex');
+        }
       } else {
         label.textContent = 'Login Admin';
+
+        if (headerGasBtn) {
+          headerGasBtn.classList.add('hidden');
+          headerGasBtn.classList.remove('sm:inline-flex');
+        }
+        if (headerSettingsBtn) {
+          headerSettingsBtn.classList.add('hidden');
+          headerSettingsBtn.classList.remove('inline-flex');
+        }
+        if (mobileGasBtn) {
+          mobileGasBtn.classList.add('hidden');
+          mobileGasBtn.classList.remove('flex');
+        }
+        if (mobileSettingsBtn) {
+          mobileSettingsBtn.classList.add('hidden');
+          mobileSettingsBtn.classList.remove('flex');
+        }
       }
     }
 
@@ -2566,14 +2626,46 @@
       const password = document.getElementById('login-pass').value;
       try {
         showLoader('Memverifikasi kredensial admin...');
-        const res = await apiRequest('loginAdmin', { username, password });
-        appState.adminSession = res.data;
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(res.data));
+        let sessionData;
+
+        // Mode Konfigurasi Awal: Jika URL GAS belum terhubung, izinkan login kredensial default untuk setup
+        if (!appState.gasUrl) {
+          if (username.toLowerCase() === 'admin' && password === 'saras009') {
+            sessionData = {
+              id: 'USR-001',
+              nama: 'Admin Sarpras (Mode Setup Awal)',
+              username: 'admin',
+              role: 'ADMIN',
+              token: ''
+            };
+          } else {
+            throw new Error('URL GAS belum terhubung. Gunakan akun awal (admin / saras009) untuk konfigurasi pertama.');
+          }
+        } else {
+          const res = await apiRequest('loginAdmin', { username, password });
+          sessionData = res.data;
+        }
+
+        appState.adminSession = sessionData;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
         closeModal('modal-login');
         document.getElementById('login-pass').value = '';
         updateAdminHeaderUI();
-        showToast(`Selamat datang, ${res.data.nama}!`, 'success');
-        navigateTo('admin');
+        showToast(`Selamat datang, ${sessionData.nama}!`, 'success');
+
+        const targetModal = appState.pendingModal;
+        appState.pendingModal = null;
+
+        if (!appState.gasUrl) {
+          openSetupModal();
+          showToast('Silakan tempelkan URL Web App Google Apps Script untuk menghubungkan database.', 'info');
+        } else if (targetModal === 'modal-setup') {
+          openSetupModal();
+        } else if (targetModal === 'modal-settings') {
+          openSettingsModal();
+        } else {
+          navigateTo('admin');
+        }
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
@@ -2583,7 +2675,10 @@
 
     function logoutAdmin(showNotif = true) {
       appState.adminSession = null;
+      appState.pendingModal = null;
       sessionStorage.removeItem(SESSION_KEY);
+      closeModal('modal-setup');
+      closeModal('modal-settings');
       updateAdminHeaderUI();
       if (showNotif) showToast('Anda telah keluar dari Panel Admin.', 'info');
       navigateTo('landing');
@@ -2591,6 +2686,10 @@
 
     async function loadAdminFullData(showLoading = true) {
       if (!appState.adminSession) return;
+      if (!appState.gasUrl) {
+        openSetupModal();
+        return;
+      }
       if (showLoading) showLoader('Memuat data lengkap administrasi...');
       try {
         const res = await apiRequest('getAdminData');
