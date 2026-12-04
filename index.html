@@ -714,10 +714,16 @@
 
           <div class="grid sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-navy-900 mb-1">Pilih Barang Inventaris <span class="text-rose-600">*</span></label>
-              <select id="pjm-barang-select" required onchange="onSelectInventoryItem()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="">-- Pilih Barang dari Database Inventaris --</option>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold text-navy-900">Pilih Barang Inventaris <span class="text-rose-600">*</span></label>
+                <button type="button" onclick="syncAllData(true)" class="text-[11px] font-semibold text-accent-700 hover:text-accent-800 flex items-center gap-1">
+                  <i class="fa-solid fa-arrows-rotate text-[10px]"></i> Muat Ulang Daftar Barang
+                </button>
+              </div>
+              <select id="pjm-barang-select" required onchange="onSelectInventoryItem()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-navy-700 focus:outline-none">
+                <option value="">-- Memuat daftar barang dari database inventaris... --</option>
               </select>
+              <p id="pjm-inv-status-hint" class="text-[11px] text-slate-500 mt-1">Menghubungkan ke database inventaris sekolah...</p>
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Jumlah Pinjam <span class="text-rose-600">*</span></label>
@@ -1530,67 +1536,45 @@
             </button>
           </div>
           <div id="setup-test-status" class="text-xs font-medium"></div>
-        </div>
 
-        <!-- Step 2: Panduan Instalasi -->
-        <div class="space-y-2">
-          <h4 class="font-bold text-navy-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">2</span>
-            Panduan Instalasi & Deployment Google Apps Script
-          </h4>
-          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200 leading-relaxed">
-            <li>Buat Google Spreadsheet baru di Google Drive (misal: <strong>Database SARAS 009 - SMPN 9 Malang</strong>).</li>
-            <li>Buka menu <strong>Ekstensi (Extensions) → Apps Script</strong>.</li>
-            <li>Hapus seluruh kode default di file <code>Code.gs</code>, lalu salin dan tempelkan kode lengkap <strong>Code.gs</strong> di bawah ini.</li>
-            <li>(Opsional) Jika ingin menggunakan folder Drive khusus untuk foto, isi <code>DRIVE_FOLDER_ID</code> di bagian atas skrip; jika dikosongkan, sistem otomatis membuat folder <code>SARAS_009_FOTO</code>.</li>
-            <li>Klik <strong>Simpan (Ctrl+S)</strong>, pilih fungsi <code>setupDatabase</code> pada dropdown toolbar, lalu klik <strong>Jalankan (Run)</strong> dan berikan izin akses (Authorize). Ini otomatis membuat 6 Sheet (<code>INVENTARIS</code>, <code>PENGADUAN</code>, <code>PEMINJAMAN</code>, <code>PENGEMBALIAN</code>, <code>USERS</code>, <code>LOG_AKTIVITAS</code>) beserta header & akun admin default.</li>
-            <li>Klik tombol <strong>Terapkan (Deploy) → Deployment Baru (New deployment)</strong> → Pilih jenis <strong>Aplikasi Web (Web app)</strong>.</li>
-            <li>Atur <em>Jalankan sebagai (Execute as)</em>: <strong>Saya (Me)</strong> dan <em>Yang memiliki akses (Who has access)</em>: <strong>Siapa saja (Anyone)</strong>.</li>
-            <li>Klik <strong>Terapkan (Deploy)</strong>, salin <strong>URL Aplikasi Web</strong>, lalu tempelkan pada kolom Langkah 1 di atas.</li>
-          </ol>
-        </div>
-
-        <!-- Step 3: Complete Code.gs -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h4 class="font-bold text-navy-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">3</span>
-              Source Code Lengkap Backend Google Apps Script (Code.gs)
-            </h4>
-            <button onclick="copyGasBackendCode()" class="px-3.5 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">
-              <i class="fa-solid fa-copy mr-1"></i> Salin Kode Code.gs
-            </button>
+          <!-- Publikasi Koneksi untuk Semua Pengguna -->
+          <div class="pt-2 border-t border-navy-200/80 space-y-2">
+            <p class="text-xs font-bold text-navy-900"><i class="fa-solid fa-share-nodes text-accent-600 mr-1"></i>Akses Otomatis untuk Semua Warga Sekolah (Tanpa Login):</p>
+            <p class="text-[11px] text-slate-600">Agar pilihan barang inventaris muncul otomatis saat guru/tendik membuka aplikasi dari HP atau laptop masing-masing, gunakan salah satu cara berikut:</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyShareablePublicLink()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-link text-accent-400"></i> Salin Link Akses Guru (Otomatis Terhubung)
+              </button>
+              <button type="button" onclick="downloadIndexHtml(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-file-arrow-down"></i> Download index.html (Siap Upload GitHub)
+              </button>
+            </div>
           </div>
-          <pre id="gas-code-display" class="bg-navy-950 text-emerald-300 p-4 rounded-2xl text-[11px] font-mono overflow-x-auto max-h-72 leading-relaxed border border-navy-800"></pre>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       HIDDEN PRINT AREA (For Formal School Reports & Receipts)
-  ====================================================================== -->
-  <div id="print-area" class="hidden print:block p-8 bg-white text-black"></div>
-
-  <!-- =====================================================================
-       FRONTEND APPLICATION LOGIC (JAVASCRIPT)
-  ====================================================================== -->
-  <script>
-    /* =========================================================================
-       1. CONFIGURATION & APPLICATION STATE
-       Catatan: Konfigurasi endpoint GAS URL disimpan di localStorage hanya untuk
-       menghubungkan browser ke API. Seluruh data transaksi disimpan 100% di
-       Google Spreadsheet melalui Google Apps Script.
-    ========================================================================= */
     const CONFIG_KEY = 'SARAS009_GAS_WEBAPP_URL';
     const SESSION_KEY = 'SARAS009_ADMIN_SESSION';
 
     // Administrator dapat mengisi default URL di bawah ini setelah deployment agar semua guru otomatis terhubung
     const DEFAULT_GAS_URL = '';
 
+    function resolveInitialGasUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramUrl = (params.get('gas') || params.get('api') || '').trim();
+        if (paramUrl && paramUrl.startsWith('https://script.google.com/macros/s/')) {
+          localStorage.setItem(CONFIG_KEY, paramUrl);
+          return paramUrl;
+        }
+      } catch (e) {
+        // Abaikan jika URLSearchParams tidak tersedia
+      }
+      return localStorage.getItem(CONFIG_KEY) || DEFAULT_GAS_URL;
+    }
+
     const appState = {
-      gasUrl: localStorage.getItem(CONFIG_KEY) || DEFAULT_GAS_URL,
+      gasUrl: resolveInitialGasUrl(),
       connected: false,
+      loadingPublicData: false,
       adminSession: JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'),
       pendingModal: null,
       inventaris: [],
@@ -1623,6 +1607,7 @@
       document.getElementById('setup-gas-url').value = appState.gasUrl;
 
       updateAdminHeaderUI();
+      populateInventoryDropdown();
       navigateTo('landing');
 
       if (appState.gasUrl) {
@@ -1657,125 +1642,39 @@
 
       if (viewName === 'dashboard') {
         renderDashboard();
+      } else if (viewName === 'peminjaman') {
+        populateInventoryDropdown();
+        if (appState.gasUrl && appState.inventaris.length === 0 && !appState.loadingPublicData) {
+          syncAllData(false);
+        }
       } else if (viewName === 'admin') {
         loadAdminFullData();
       }
     }
-
-    function toggleMobileMenu(forceState) {
-      const menu = document.getElementById('mobile-menu');
-      if (typeof forceState === 'boolean') {
-        menu.classList.toggle('hidden', !forceState);
-      } else {
-        menu.classList.toggle('hidden');
-      }
-    }
-
-    function switchSubTab(moduleName, tabName) {
-      if (moduleName === 'adu') {
-        const isForm = tabName === 'form';
-        document.getElementById('panel-adu-form').classList.toggle('hidden', !isForm);
-        document.getElementById('panel-adu-cek').classList.toggle('hidden', isForm);
-        document.getElementById('tab-adu-form').className = isForm ? 'px-4 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white' : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900';
-        document.getElementById('tab-adu-cek').className = !isForm ? 'px-4 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white' : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900';
-      } else if (moduleName === 'pjm') {
-        const isForm = tabName === 'form';
-        document.getElementById('panel-pjm-form').classList.toggle('hidden', !isForm);
-        document.getElementById('panel-pjm-riwayat').classList.toggle('hidden', isForm);
-        document.getElementById('tab-pjm-form').className = isForm ? 'px-4 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white' : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900';
-        document.getElementById('tab-pjm-riwayat').className = !isForm ? 'px-4 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white' : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900';
-      }
-    }
-
-    function switchAdminTab(tabName) {
-      document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('admpanel-' + tabName).classList.remove('hidden');
-      document.querySelectorAll('.adm-tab').forEach(b => {
-        b.className = 'adm-tab shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200';
-      });
-      document.getElementById('admtab-' + tabName).className = 'adm-tab shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-navy-900 text-white';
-    }
-
-    function openModal(id) {
-      const m = document.getElementById(id);
-      if (m) {
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      }
-    }
-
-    function closeModal(id) {
-      const m = document.getElementById(id);
-      if (m) {
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-      }
-    }
-
-    function showLoader(text = 'Memproses data...') {
-      document.getElementById('loader-text').textContent = text;
-      const el = document.getElementById('global-loader');
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-
-    function hideLoader() {
-      const el = document.getElementById('global-loader');
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-rose-600 text-white border-rose-500',
-        info: 'bg-navy-900 text-white border-navy-700',
-        warning: 'bg-amber-600 text-white border-amber-500'
-      };
-      const icons = {
-        success: 'fa-circle-check',
-        error: 'fa-circle-exclamation',
-        info: 'fa-circle-info',
-        warning: 'fa-triangle-exclamation'
-      };
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-medium ${colors[type] || colors.info} transition-all`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5"></i><span class="flex-1">${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(20px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 4200);
-    }
-
-    function updateConnectionBadge(isConnected) {
-      appState.connected = isConnected;
-      const badge = document.getElementById('conn-badge');
-      const banner = document.getElementById('unconfigured-banner');
-      if (isConnected) {
-        if (badge) {
-          badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Terhubung GAS';
-        }
-        if (banner) banner.classList.add('hidden');
-      } else {
-        if (badge) {
-          badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Belum Terhubung';
-        }
-        if (banner) banner.classList.remove('hidden');
-      }
-    }
-
-    /* =========================================================================
-       4. GOOGLE APPS SCRIPT API COMMUNICATION LAYER
-       Menggunakan text/plain untuk menghindari preflight CORS pada GAS Web App.
-    ========================================================================= */
     async function apiRequest(action, payload = {}) {
       if (!appState.gasUrl) {
-        throw new Error('URL Google Apps Script belum dikonfigurasi. Klik tombol "Integrasi GAS" untuk mengatur koneksi.');
+        throw new Error('URL Google Apps Script belum dikonfigurasi oleh Admin.');
+      }
+
+      // Gunakan GET terlebih dahulu untuk pembacaan data publik agar kompatibel di semua browser & webview HP
+      if (action === 'getPublicData' || action === 'ping') {
+        try {
+          const sep = appState.gasUrl.includes('?') ? '&' : '?';
+          const getRes = await fetch(`${appState.gasUrl}${sep}action=${encodeURIComponent(action)}&_t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          if (getRes.ok) {
+            const getJson = await getRes.json();
+            if (getJson && getJson.success) {
+              if (action === 'ping' || (getJson.data && Array.isArray(getJson.data.inventaris))) {
+                return getJson;
+              }
+            }
+          }
+        } catch (getErr) {
+          // Lanjutkan fallback ke POST jika GET tidak didukung oleh deployment lama
+        }
       }
 
       const body = {
@@ -1809,9 +1708,12 @@
 
     async function syncAllData(showNotif = false) {
       if (!appState.gasUrl) {
-        if (showNotif) showToast('Silakan konfigurasi URL Web App Google Apps Script terlebih dahulu.', 'warning');
+        populateInventoryDropdown();
+        if (showNotif) showToast('Database belum terhubung. Silakan konfigurasi URL Web App Google Apps Script terlebih dahulu.', 'warning');
         return;
       }
+      appState.loadingPublicData = true;
+      populateInventoryDropdown();
       const icon = document.getElementById('sync-icon');
       icon.classList.add('animate-spin');
       try {
@@ -1825,6 +1727,7 @@
         updateConnectionBadge(true);
         document.getElementById('last-sync-text').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
 
+        appState.loadingPublicData = false;
         populateInventoryDropdown();
         populateReturnDropdown();
         renderPublicComplaints();
@@ -1836,105 +1739,20 @@
           await loadAdminFullData(false);
         }
 
-        if (showNotif) showToast('Data berhasil disinkronkan dari Google Spreadsheet.', 'success');
+        if (showNotif) showToast(`Data berhasil disinkronkan (${appState.inventaris.length} barang inventaris dimuat).`, 'success');
       } catch (err) {
+        appState.loadingPublicData = false;
         updateConnectionBadge(false);
+        populateInventoryDropdown();
         showToast(err.message, 'error');
       } finally {
+        appState.loadingPublicData = false;
         icon.classList.remove('animate-spin');
       }
     }
-
-    /* =========================================================================
-       5. SETUP, SETTINGS & CONNECTION TEST
-    ========================================================================= */
-    function openSettingsModal() {
-      if (!appState.adminSession) {
-        appState.pendingModal = 'modal-settings';
-        showToast('Akses terbatas: Silakan login sebagai Admin untuk membuka Pengaturan.', 'warning');
-        openModal('modal-login');
-        return;
-      }
-
-      const lockedEl = document.getElementById('settings-auth-locked');
-      const formEl = document.getElementById('settings-auth-form-wrap');
-      if (lockedEl && formEl) {
-        lockedEl.classList.add('hidden');
-        formEl.classList.remove('hidden');
-        document.getElementById('set-new-username').value = appState.adminSession.username || '';
-        document.getElementById('set-curr-password').value = '';
-        document.getElementById('set-new-password').value = '';
-        document.getElementById('set-confirm-password').value = '';
-      }
-      openModal('modal-settings');
-    }
-
-    function fillDefaultCredentials() {
-      document.getElementById('login-user').value = 'admin';
-      document.getElementById('login-pass').value = 'saras009';
-      showToast('Username & password awal telah diisi. Klik "Masuk Panel Admin".', 'info');
-    }
-
-    async function handleChangeCredentials(e) {
-      e.preventDefault();
-      if (!appState.adminSession) {
-        showToast('Silakan login admin terlebih dahulu.', 'warning');
-        return;
-      }
-
-      const newUsername = document.getElementById('set-new-username').value.trim();
-      const currentPassword = document.getElementById('set-curr-password').value;
-      const newPassword = document.getElementById('set-new-password').value;
-      const confirmPassword = document.getElementById('set-confirm-password').value;
-
-      if (!newUsername || newUsername.length < 3) {
-        showToast('Username baru minimal 3 karakter.', 'warning');
-        return;
-      }
-      if (newPassword && newPassword !== confirmPassword) {
-        showToast('Konfirmasi password baru tidak cocok.', 'error');
-        return;
-      }
-
+    function downloadIndexHtml(forceEmbedGas = false) {
       try {
-        showLoader('Memperbarui username & password di Google Spreadsheet...');
-        const res = await apiRequest('updateCredentials', {
-          currentPassword,
-          newUsername,
-          newPassword
-        });
-
-        appState.adminSession = {
-          ...appState.adminSession,
-          username: res.data.username
-        };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(appState.adminSession));
-        updateAdminHeaderUI();
-
-        document.getElementById('set-curr-password').value = '';
-        document.getElementById('set-new-password').value = '';
-        document.getElementById('set-confirm-password').value = '';
-
-        showToast('Username & password berhasil diperbarui dan tersimpan di database!', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-      }
-    }
-
-    function resetGasConfig() {
-      localStorage.removeItem(CONFIG_KEY);
-      appState.gasUrl = DEFAULT_GAS_URL;
-      document.getElementById('setup-gas-url').value = appState.gasUrl;
-      updateConnectionBadge(false);
-      closeModal('modal-settings');
-      showToast('Konfigurasi koneksi lokal berhasil direset.', 'info');
-    }
-
-    function downloadIndexHtml() {
-      try {
-        const embedGas = document.getElementById('setting-embed-gas')?.checked;
+        const embedGas = forceEmbedGas || document.getElementById('setting-embed-gas')?.checked;
         const clone = document.documentElement.cloneNode(true);
 
         // Bersihkan state UI sementara agar file index.html yang diunduh rapi
@@ -1946,14 +1764,20 @@
         const landing = clone.querySelector('#view-landing');
         if (landing) landing.classList.remove('hidden');
 
-        const toastBox = clone.querySelector('#toast-container');
-        if (toastBox) toastBox.innerHTML = '';
-        const printArea = clone.querySelector('#print-area');
-        if (printArea) printArea.innerHTML = '';
+        // Bersihkan konten dinamis agar tidak menumpuk saat halaman dibuka kembali
+        const pjmSelect = clone.querySelector('#pjm-barang-select');
+        if (pjmSelect) pjmSelect.innerHTML = '<option value="">-- Memuat daftar barang dari database inventaris... --</option>';
+        const kblSelect = clone.querySelector('#kbl-select-pjm');
+        if (kblSelect) kblSelect.innerHTML = '<option value="">-- Pilih Transaksi Aktif Sedang Dipinjam --</option>';
+
+        ['#toast-container', '#print-area', '#table-public-inv', '#table-public-pjm', '#table-public-adu', '#list-public-kbl', '#adm-table-adu', '#adm-table-pjm', '#adm-table-inv', '#adm-table-users', '#adm-table-logs'].forEach(selector => {
+          const el = clone.querySelector(selector);
+          if (el) el.innerHTML = '';
+        });
 
         let htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
 
-        // Opsional: sematkan URL Google Apps Script aktif ke DEFAULT_GAS_URL
+        // Sematkan URL Google Apps Script aktif ke DEFAULT_GAS_URL agar semua pengunjung otomatis terhubung
         if (embedGas && appState.gasUrl) {
           const safeUrl = appState.gasUrl.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
           htmlContent = htmlContent.replace(
@@ -1972,321 +1796,21 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-        showToast('File index.html berhasil diunduh!', 'success');
+        showToast('File index.html (dengan koneksi database tertanam) berhasil diunduh!', 'success');
       } catch (err) {
         showToast('Gagal mengunduh index.html: ' + err.message, 'error');
       }
     }
 
-    function openSetupModal() {
-      if (!appState.adminSession) {
-        appState.pendingModal = 'modal-setup';
-        showToast('Akses terbatas: Silakan login sebagai Admin untuk membuka Integrasi GAS.', 'warning');
-        openModal('modal-login');
-        return;
-      }
-
-      document.getElementById('setup-gas-url').value = appState.gasUrl;
-      openModal('modal-setup');
-    }
-
-    async function saveAndTestGasUrl() {
-      const url = document.getElementById('setup-gas-url').value.trim();
-      const statusEl = document.getElementById('setup-test-status');
+    function copyShareablePublicLink() {
+      const url = (document.getElementById('setup-gas-url')?.value || appState.gasUrl || '').trim();
       if (!url || !url.startsWith('https://script.google.com/macros/s/')) {
-        statusEl.className = 'text-xs font-semibold text-rose-600';
-        statusEl.textContent = 'Format URL tidak valid. Pastikan diawali https://script.google.com/macros/s/... dan diakhiri /exec';
+        showToast('Masukkan dan simpan URL Web App Google Apps Script yang valid terlebih dahulu.', 'warning');
         return;
       }
-
-      appState.gasUrl = url;
-      localStorage.setItem(CONFIG_KEY, url);
-      statusEl.className = 'text-xs font-semibold text-navy-700';
-      statusEl.textContent = 'Menguji koneksi ke Google Apps Script...';
-
-      try {
-        const res = await apiRequest('ping');
-        statusEl.className = 'text-xs font-bold text-emerald-600';
-        statusEl.textContent = `Berhasil terhubung! Spreadsheet: "${res.data.spreadsheetName}" (Server aktif).`;
-        showToast('Koneksi Google Spreadsheet berhasil diverifikasi!', 'success');
-        await syncAllData(false);
-      } catch (err) {
-        statusEl.className = 'text-xs font-bold text-rose-600';
-        statusEl.textContent = 'Gagal terhubung: ' + err.message;
-        updateConnectionBadge(false);
-      }
-    }
-
-    function copyGasBackendCode() {
-      copyToClipboard(GAS_BACKEND_SOURCE, 'Kode lengkap Code.gs berhasil disalin!');
-    }
-
-    function copyToClipboard(text, successMsg) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg, 'success');
-      } catch (e) {
-        showToast('Gagal menyalin otomatis. Silakan blok dan salin manual.', 'warning');
-      }
-      document.body.removeChild(textarea);
-    }
-
-    /* =========================================================================
-       6. DASHBOARD RENDERING & CHARTS
-    ========================================================================= */
-    function renderDashboard() {
-      const adu = appState.pengaduan;
-      const pjm = appState.peminjaman;
-      const today = new Date().toISOString().split('T')[0];
-
-      const totalAdu = adu.length;
-      const baruAdu = adu.filter(x => x.status === 'Menunggu Verifikasi').length;
-      const prosesAdu = adu.filter(x => ['Diterima', 'Sedang Diproses', 'Menunggu Pengadaan/Penanganan'].includes(x.status)).length;
-      const selesaiAdu = adu.filter(x => x.status === 'Selesai').length;
-
-      const totalPjm = pjm.length;
-      const aktifPjm = pjm.filter(x => ['Sedang Dipinjam', 'Menunggu Pengembalian'].includes(x.status)).length;
-      const kembaliPjm = pjm.filter(x => x.status === 'Selesai').length;
-      const telatPjm = pjm.filter(x => ['Sedang Dipinjam', 'Menunggu Pengembalian'].includes(x.status) && x.rencanaKembali && x.rencanaKembali < today).length;
-
-      document.getElementById('stat-total-adu').textContent = totalAdu;
-      document.getElementById('stat-baru-adu').textContent = baruAdu;
-      document.getElementById('stat-proses-adu').textContent = prosesAdu;
-      document.getElementById('stat-selesai-adu').textContent = selesaiAdu;
-      document.getElementById('stat-total-pjm').textContent = totalPjm;
-      document.getElementById('stat-aktif-pjm').textContent = aktifPjm;
-      document.getElementById('stat-kembali-pjm').textContent = kembaliPjm;
-      document.getElementById('stat-telat-pjm').textContent = telatPjm;
-
-      // Recent Complaints
-      const recentAduEl = document.getElementById('dash-recent-adu');
-      if (adu.length === 0) {
-        recentAduEl.innerHTML = '<p class="text-slate-400 text-center py-6">Belum ada data pengaduan.</p>';
-      } else {
-        recentAduEl.innerHTML = adu.slice(0, 5).map(item => `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-2">
-            <div>
-              <p class="font-bold text-navy-900">${escapeHtml(item.namaBarang)} <span class="font-normal text-slate-500">(${escapeHtml(item.lokasi)})</span></p>
-              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.id)} • ${escapeHtml(item.namaPelapor)}</p>
-            </div>
-            ${renderStatusBadge(item.status)}
-          </div>
-        `).join('');
-      }
-
-      // Recent Loans
-      const recentPjmEl = document.getElementById('dash-recent-pjm');
-      if (pjm.length === 0) {
-        recentPjmEl.innerHTML = '<p class="text-slate-400 text-center py-6">Belum ada data peminjaman.</p>';
-      } else {
-        recentPjmEl.innerHTML = pjm.slice(0, 5).map(item => `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-2">
-            <div>
-              <p class="font-bold text-navy-900">${escapeHtml(item.namaBarang)} <span class="text-accent-700">(${item.jumlah} unit)</span></p>
-              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.id)} • ${escapeHtml(item.namaPeminjam)}</p>
-            </div>
-            ${renderStatusBadge(item.status)}
-          </div>
-        `).join('');
-      }
-
-      // Recent Activity Logs
-      const recentLogsEl = document.getElementById('dash-recent-logs');
-      if (appState.logs.length === 0) {
-        recentLogsEl.innerHTML = '<p class="text-slate-400 text-center py-6">Belum ada aktivitas tercatat.</p>';
-      } else {
-        recentLogsEl.innerHTML = appState.logs.slice(0, 6).map(log => `
-          <div class="flex items-start gap-2.5 pb-2.5 border-b border-slate-100 last:border-0">
-            <span class="w-2 h-2 rounded-full bg-accent-500 mt-1.5 shrink-0"></span>
-            <div>
-              <p class="text-navy-900 font-medium">${escapeHtml(log.aktivitas)} <span class="text-slate-500">(${escapeHtml(log.modul)})</span></p>
-              <p class="text-[11px] text-slate-400">${escapeHtml(log.pengguna)} • ${formatTimestampID(log.timestamp)}</p>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      renderDashboardCharts(aktifPjm, kembaliPjm, telatPjm);
-    }
-
-    function renderDashboardCharts(aktifPjm, kembaliPjm, telatPjm) {
-      // Monthly Complaints Chart
-      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      const monthCounts = new Array(12).fill(0);
-      appState.pengaduan.forEach(item => {
-        const d = new Date(item.timestamp);
-        if (!isNaN(d.getTime())) monthCounts[d.getMonth()]++;
-      });
-
-      const ctx1 = document.getElementById('chart-pengaduan');
-      if (appState.charts.pengaduan) appState.charts.pengaduan.destroy();
-      appState.charts.pengaduan = new Chart(ctx1, {
-        type: 'bar',
-        data: {
-          labels: monthNames,
-          datasets: [{
-            label: 'Jumlah Pengaduan',
-            data: monthCounts,
-            backgroundColor: '#1f3d70',
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-        }
-      });
-
-      // Loans vs Returns Chart
-      const menungguPjm = appState.peminjaman.filter(x => x.status === 'Menunggu Persetujuan').length;
-      const ctx2 = document.getElementById('chart-peminjaman');
-      if (appState.charts.peminjaman) appState.charts.peminjaman.destroy();
-      appState.charts.peminjaman = new Chart(ctx2, {
-        type: 'doughnut',
-        data: {
-          labels: ['Menunggu Persetujuan', 'Sedang Dipinjam', 'Sudah Dikembalikan', 'Terlambat'],
-          datasets: [{
-            data: [menungguPjm, Math.max(0, aktifPjm - telatPjm), kembaliPjm, telatPjm],
-            backgroundColor: ['#f59e0b', '#0284c7', '#10b981', '#e11d48'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '64%',
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
-        }
-      });
-    }
-
-    /* =========================================================================
-       7. MODUL PENGADUAN SARPRAS
-    ========================================================================= */
-    async function handleSubmitPengaduan(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-submit-adu');
-      if (btn.disabled) return;
-      btn.disabled = true;
-
-      try {
-        showLoader('Mengirim pengaduan & mengunggah foto bukti ke Google Drive...');
-        const photoData = await readFileAsBase64(document.getElementById('adu-foto').files[0]);
-
-        const payload = {
-          namaPelapor: document.getElementById('adu-nama').value.trim(),
-          jabatan: document.getElementById('adu-jabatan').value,
-          noHp: document.getElementById('adu-hp').value.trim(),
-          lokasi: document.getElementById('adu-lokasi').value.trim(),
-          kategori: document.getElementById('adu-kategori').value,
-          namaBarang: document.getElementById('adu-barang').value.trim(),
-          deskripsi: document.getElementById('adu-deskripsi').value.trim(),
-          prioritas: document.getElementById('adu-prioritas').value,
-          photoBase64: photoData ? photoData.base64 : '',
-          photoMime: photoData ? photoData.mime : '',
-          photoName: photoData ? photoData.name : ''
-        };
-
-        const res = await apiRequest('submitComplaint', payload);
-        document.getElementById('form-pengaduan').reset();
-        document.getElementById('adu-tanggal').value = formatDateID(new Date().toISOString().split('T')[0]);
-        document.getElementById('adu-foto-preview').classList.add('hidden');
-
-        showToast(`Pengaduan berhasil dikirim! Nomor Tiket: ${res.data.id}`, 'success');
-        showReceiptModal('Bukti Pengaduan Sarpras', {
-          'Nomor Tiket': res.data.id,
-          'Tanggal': formatTimestampID(res.data.timestamp),
-          'Nama Pelapor': payload.namaPelapor,
-          'Lokasi': payload.lokasi,
-          'Kategori': payload.kategori,
-          'Barang/Fasilitas': payload.namaBarang,
-          'Prioritas': payload.prioritas,
-          'Status Awal': 'Menunggu Verifikasi'
-        });
-
-        await syncAllData(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-        btn.disabled = false;
-      }
-    }
-
-    function renderPublicComplaints() {
-      const q = (document.getElementById('filter-public-adu')?.value || '').toLowerCase();
-      const rows = appState.pengaduan.filter(item =>
-        !q ||
-        (item.id || '').toLowerCase().includes(q) ||
-        (item.lokasi || '').toLowerCase().includes(q) ||
-        (item.namaBarang || '').toLowerCase().includes(q) ||
-        (item.status || '').toLowerCase().includes(q)
-      );
-
-      const tbody = document.getElementById('table-public-adu');
-      if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data pengaduan ditemukan.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = rows.map(item => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-3 font-mono font-bold text-navy-800">${escapeHtml(item.id)}</td>
-          <td class="py-3 px-3 text-slate-500">${formatTimestampID(item.timestamp)}</td>
-          <td class="py-3 px-3 font-medium">${escapeHtml(item.namaPelapor)}<div class="text-[11px] text-slate-400">${escapeHtml(item.jabatan)}</div></td>
-          <td class="py-3 px-3"><strong>${escapeHtml(item.namaBarang)}</strong><div class="text-[11px] text-slate-500">${escapeHtml(item.lokasi)} • ${escapeHtml(item.kategori)}</div></td>
-          <td class="py-3 px-3">${renderPriorityBadge(item.prioritas)}</td>
-          <td class="py-3 px-3">${renderStatusBadge(item.status)}</td>
-          <td class="py-3 px-3 text-slate-600">${escapeHtml(item.catatanAdmin || '-')}</td>
-        </tr>
-      `).join('');
-    }
-
-    function searchComplaintByTicket() {
-      const code = document.getElementById('search-adu-ticket').value.trim().toUpperCase();
-      const resEl = document.getElementById('search-adu-result');
-      if (!code) return;
-      const found = appState.pengaduan.find(x => (x.id || '').toUpperCase() === code);
-      resEl.classList.remove('hidden');
-      if (!found) {
-        resEl.innerHTML = `<p class="text-rose-600 font-semibold">Nomor tiket "${escapeHtml(code)}" tidak ditemukan.</p>`;
-        return;
-      }
-      resEl.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span class="font-mono font-bold text-navy-900">${escapeHtml(found.id)}</span>
-          ${renderStatusBadge(found.status)}
-        </div>
-        <p class="text-xs text-slate-700"><strong>Fasilitas:</strong> ${escapeHtml(found.namaBarang)} (${escapeHtml(found.lokasi)})</p>
-        <p class="text-xs text-slate-700 mt-1"><strong>Deskripsi:</strong> ${escapeHtml(found.deskripsi)}</p>
-        <p class="text-xs text-navy-800 mt-2 bg-white p-2.5 rounded-lg border border-navy-100"><strong>Catatan Petugas Sarpras:</strong> ${escapeHtml(found.catatanAdmin || 'Belum ada catatan tindak lanjut.')}</p>
-      `;
-    }
-
-    function quickTrackTransaction() {
-      const code = document.getElementById('quick-track-input').value.trim().toUpperCase();
-      const box = document.getElementById('quick-track-result');
-      if (!code) return;
-      box.classList.remove('hidden');
-
-      const adu = appState.pengaduan.find(x => (x.id || '').toUpperCase() === code);
-      if (adu) {
-        box.innerHTML = `<p class="font-bold text-accent-300">Pengaduan ${escapeHtml(adu.id)}</p><p class="mt-1">${escapeHtml(adu.namaBarang)} (${escapeHtml(adu.lokasi)})</p><p class="mt-1">Status: <strong>${escapeHtml(adu.status)}</strong></p>`;
-        return;
-      }
-      const pjm = appState.peminjaman.find(x => (x.id || '').toUpperCase() === code);
-      if (pjm) {
-        box.innerHTML = `<p class="font-bold text-accent-300">Peminjaman ${escapeHtml(pjm.id)}</p><p class="mt-1">${escapeHtml(pjm.namaBarang)} (${pjm.jumlah} unit)</p><p class="mt-1">Status: <strong>${escapeHtml(pjm.status)}</strong></p>`;
-        return;
-      }
-      box.innerHTML = `<p class="text-amber-300">ID "${escapeHtml(code)}" tidak ditemukan. Pastikan aplikasi terhubung ke Spreadsheet.</p>`;
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?gas=${encodeURIComponent(url)}`;
+      copyToClipboard(shareUrl, 'Link akses otomatis berhasil disalin! Bagikan link ini kepada guru/warga sekolah.');
     }
 
     /* =========================================================================
@@ -2294,937 +1818,66 @@
     ========================================================================= */
     function populateInventoryDropdown() {
       const sel = document.getElementById('pjm-barang-select');
+      const hintEl = document.getElementById('pjm-inv-status-hint');
+      if (!sel) return;
+
       const currentVal = sel.value;
+      const validItems = (appState.inventaris || []).filter(item =>
+        String(item.kodeBarang || '').trim() !== '' || String(item.namaBarang || '').trim() !== ''
+      );
+
+      if (appState.loadingPublicData && validItems.length === 0) {
+        sel.innerHTML = '<option value="">-- Sedang memuat daftar barang dari database inventaris... --</option>';
+        if (hintEl) {
+          hintEl.className = 'text-[11px] text-navy-700 mt-1 font-medium';
+          hintEl.textContent = 'Mengambil daftar barang terbaru dari Google Spreadsheet...';
+        }
+        return;
+      }
+
+      if (!appState.gasUrl && validItems.length === 0) {
+        sel.innerHTML = '<option value="">-- Database inventaris belum terhubung --</option>';
+        if (hintEl) {
+          hintEl.className = 'text-[11px] text-amber-700 mt-1 font-medium';
+          hintEl.textContent = 'Database belum terhubung. Admin perlu menyematkan URL GAS di index.html atau membagikan link akses terhubung.';
+        }
+        return;
+      }
+
+      if (validItems.length === 0) {
+        sel.innerHTML = '<option value="">-- Belum ada data barang di database inventaris --</option>';
+        if (hintEl) {
+          hintEl.className = 'text-[11px] text-slate-500 mt-1';
+          hintEl.textContent = 'Terhubung ke database, namun sheet INVENTARIS masih kosong.';
+        }
+        return;
+      }
+
       sel.innerHTML = '<option value="">-- Pilih Barang dari Database Inventaris --</option>';
-      appState.inventaris.forEach(item => {
+      let availableCount = 0;
+
+      validItems.forEach(item => {
+        const stokTersedia = Number(item.jumlahTersedia || 0);
+        if (stokTersedia > 0) availableCount++;
+
         const opt = document.createElement('option');
         opt.value = item.kodeBarang;
-        opt.textContent = `${item.namaBarang} [${item.kodeBarang}] — Tersedia: ${item.jumlahTersedia} unit`;
-        opt.disabled = Number(item.jumlahTersedia) <= 0;
+        const ruangInfo = item.ruang ? ` • Ruang: ${item.ruang}` : '';
+        if (stokTersedia > 0) {
+          opt.textContent = `${item.namaBarang} [${item.kodeBarang}] — Tersedia: ${stokTersedia} unit${ruangInfo}`;
+        } else {
+          opt.textContent = `${item.namaBarang} [${item.kodeBarang}] — Stok Habis (0 tersedia)${ruangInfo}`;
+          opt.disabled = true;
+        }
         sel.appendChild(opt);
       });
+
+      if (hintEl) {
+        hintEl.className = 'text-[11px] text-emerald-700 mt-1 font-medium';
+        hintEl.textContent = `Tersinkron: ${validItems.length} jenis barang dari database (${availableCount} siap dipinjam).`;
+      }
+
       if (currentVal) sel.value = currentVal;
-    }
-
-    function onSelectInventoryItem() {
-      const kode = document.getElementById('pjm-barang-select').value;
-      const box = document.getElementById('pjm-stock-info');
-      const item = appState.inventaris.find(x => x.kodeBarang === kode);
-      if (!item) {
-        box.classList.add('hidden');
-        return;
-      }
-      box.classList.remove('hidden');
-      document.getElementById('pjm-kode-display').textContent = item.kodeBarang;
-      document.getElementById('pjm-ruang-display').textContent = item.ruang || '-';
-      document.getElementById('pjm-stok-display').textContent = item.jumlahTersedia;
-      document.getElementById('pjm-jumlah').max = item.jumlahTersedia;
-    }
-
-    async function handleSubmitPeminjaman(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-submit-pjm');
-      if (btn.disabled) return;
-
-      const kode = document.getElementById('pjm-barang-select').value;
-      const item = appState.inventaris.find(x => x.kodeBarang === kode);
-      const qty = Number(document.getElementById('pjm-jumlah').value);
-      const tglPinjam = document.getElementById('pjm-tgl-pinjam').value;
-      const tglKembali = document.getElementById('pjm-tgl-kembali').value;
-
-      if (!item) {
-        showToast('Silakan pilih barang inventaris terlebih dahulu.', 'warning');
-        return;
-      }
-      if (qty <= 0 || qty > Number(item.jumlahTersedia)) {
-        showToast(`Jumlah pinjaman (${qty}) melebihi stok tersedia (${item.jumlahTersedia} unit).`, 'error');
-        return;
-      }
-      if (tglKembali < tglPinjam) {
-        showToast('Tanggal rencana pengembalian tidak boleh lebih awal dari tanggal peminjaman.', 'warning');
-        return;
-      }
-
-      btn.disabled = true;
-      try {
-        showLoader('Mengirim permohonan peminjaman ke Google Spreadsheet...');
-        const payload = {
-          namaPeminjam: document.getElementById('pjm-nama').value.trim(),
-          jabatan: document.getElementById('pjm-jabatan').value,
-          noHp: document.getElementById('pjm-hp').value.trim(),
-          kodeBarang: item.kodeBarang,
-          namaBarang: item.namaBarang,
-          jumlah: qty,
-          lokasiPenggunaan: document.getElementById('pjm-lokasi').value.trim(),
-          tanggalPinjam: tglPinjam,
-          rencanaKembali: tglKembali,
-          keperluan: document.getElementById('pjm-keperluan').value.trim(),
-          keterangan: document.getElementById('pjm-keterangan').value.trim()
-        };
-
-        const res = await apiRequest('submitLoan', payload);
-        document.getElementById('form-peminjaman').reset();
-        document.getElementById('pjm-stock-info').classList.add('hidden');
-
-        showToast(`Permohonan peminjaman berhasil! ID: ${res.data.id}`, 'success');
-        showReceiptModal('Bukti Pengajuan Peminjaman Barang', {
-          'ID Peminjaman': res.data.id,
-          'Nama Peminjam': payload.namaPeminjam,
-          'Barang': `${payload.namaBarang} (${payload.kodeBarang})`,
-          'Jumlah': `${payload.jumlah} unit`,
-          'Lokasi Penggunaan': payload.lokasiPenggunaan,
-          'Jadwal': `${formatDateID(payload.tanggalPinjam)} s.d. ${formatDateID(payload.rencanaKembali)}`,
-          'Keperluan': payload.keperluan,
-          'Status': 'Menunggu Persetujuan Admin Sarpras'
-        });
-
-        await syncAllData(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-        btn.disabled = false;
-      }
-    }
-
-    function renderPublicLoansAndInventory() {
-      const invBody = document.getElementById('table-public-inv');
-      if (appState.inventaris.length === 0) {
-        invBody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data inventaris.</td></tr>';
-      } else {
-        invBody.innerHTML = appState.inventaris.map(item => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 font-mono font-bold text-navy-800">${escapeHtml(item.kodeBarang)}</td>
-            <td class="py-2.5 px-3 font-semibold">${escapeHtml(item.namaBarang)}</td>
-            <td class="py-2.5 px-3">${item.jumlahBarang}</td>
-            <td class="py-2.5 px-3 text-amber-600 font-semibold">${item.jumlahDipinjam}</td>
-            <td class="py-2.5 px-3 text-emerald-600 font-bold">${item.jumlahTersedia}</td>
-            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(item.ruang)}</td>
-            <td class="py-2.5 px-3">${escapeHtml(item.kondisi)}</td>
-          </tr>
-        `).join('');
-      }
-
-      const pjmBody = document.getElementById('table-public-pjm');
-      if (appState.peminjaman.length === 0) {
-        pjmBody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data peminjaman.</td></tr>';
-      } else {
-        pjmBody.innerHTML = appState.peminjaman.map(item => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 font-mono font-bold text-navy-800">${escapeHtml(item.id)}</td>
-            <td class="py-2.5 px-3 font-medium">${escapeHtml(item.namaPeminjam)}<div class="text-[11px] text-slate-400">${escapeHtml(item.jabatan)}</div></td>
-            <td class="py-2.5 px-3"><strong>${escapeHtml(item.namaBarang)}</strong> (${item.jumlah} unit)<div class="text-[11px] text-slate-500">${escapeHtml(item.lokasiPenggunaan)}</div></td>
-            <td class="py-2.5 px-3 text-slate-600">${formatDateID(item.tanggalPinjam)} - ${formatDateID(item.rencanaKembali)}</td>
-            <td class="py-2.5 px-3">${renderStatusBadge(item.status)}</td>
-            <td class="py-2.5 px-3">
-              <button onclick="viewLoanReceipt('${escapeHtml(item.id)}')" class="text-xs font-semibold text-navy-700 hover:text-accent-600"><i class="fa-solid fa-receipt mr-1"></i>Bukti</button>
-            </td>
-          </tr>
-        `).join('');
-      }
-    }
-
-    function viewLoanReceipt(id) {
-      const item = appState.peminjaman.find(x => x.id === id);
-      if (!item) return;
-      showReceiptModal('Bukti Transaksi Peminjaman', {
-        'ID Peminjaman': item.id,
-        'Nama Peminjam': item.namaPeminjam,
-        'Barang': `${item.namaBarang} (${item.kodeBarang})`,
-        'Jumlah': `${item.jumlah} unit`,
-        'Lokasi Penggunaan': item.lokasiPenggunaan,
-        'Tanggal Pinjam': formatDateID(item.tanggalPinjam),
-        'Rencana Kembali': formatDateID(item.rencanaKembali),
-        'Status': item.status,
-        'Catatan Admin': item.persetujuanAdmin || '-'
-      });
-    }
-
-    /* =========================================================================
-       9. MODUL PENGEMBALIAN BARANG
-    ========================================================================= */
-    function getRemainingQtyForLoan(loan) {
-      const returnedTotal = appState.pengembalian
-        .filter(r => r.idPeminjaman === loan.id)
-        .reduce((acc, r) => acc + Number(r.jumlahDikembalikan || 0), 0);
-      return Math.max(0, Number(loan.jumlah) - returnedTotal);
-    }
-
-    function populateReturnDropdown() {
-      const sel = document.getElementById('kbl-select-pjm');
-      const query = (document.getElementById('kbl-search-id')?.value || '').trim().toLowerCase();
-      const activeLoans = appState.peminjaman.filter(x => {
-        const isActive = ['Sedang Dipinjam', 'Menunggu Pengembalian'].includes(x.status);
-        if (!isActive) return false;
-        if (!query) return true;
-        return `${x.id} ${x.namaPeminjam} ${x.namaBarang}`.toLowerCase().includes(query);
-      });
-      sel.innerHTML = '<option value="">-- Pilih Transaksi Aktif Sedang Dipinjam --</option>';
-      activeLoans.forEach(loan => {
-        const sisa = getRemainingQtyForLoan(loan);
-        const opt = document.createElement('option');
-        opt.value = loan.id;
-        opt.textContent = `${loan.id} | ${loan.namaPeminjam} — ${loan.namaBarang} (Sisa: ${sisa} dari ${loan.jumlah} unit)`;
-        sel.appendChild(opt);
-      });
-    }
-
-    function onSelectLoanForReturn() {
-      const id = document.getElementById('kbl-select-pjm').value;
-      const box = document.getElementById('kbl-loan-details');
-      const loan = appState.peminjaman.find(x => x.id === id);
-      if (!loan) {
-        box.classList.add('hidden');
-        return;
-      }
-      const sisa = getRemainingQtyForLoan(loan);
-      box.classList.remove('hidden');
-      document.getElementById('kbl-det-id').textContent = loan.id;
-      document.getElementById('kbl-det-nama').textContent = loan.namaPeminjam;
-      document.getElementById('kbl-det-barang').textContent = `${loan.namaBarang} (${loan.kodeBarang})`;
-      document.getElementById('kbl-det-jml').textContent = `${loan.jumlah} dipinjam / ${sisa} belum kembali`;
-      document.getElementById('kbl-det-tgl1').textContent = formatDateID(loan.tanggalPinjam);
-      document.getElementById('kbl-det-tgl2').textContent = formatDateID(loan.rencanaKembali);
-      document.getElementById('kbl-jumlah').max = sisa;
-      document.getElementById('kbl-jumlah').value = sisa;
-    }
-
-    async function handleSubmitPengembalian(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-submit-kbl');
-      if (btn.disabled) return;
-
-      const loanId = document.getElementById('kbl-select-pjm').value;
-      const loan = appState.peminjaman.find(x => x.id === loanId);
-      if (!loan) {
-        showToast('Silakan pilih transaksi peminjaman terlebih dahulu.', 'warning');
-        return;
-      }
-      const sisa = getRemainingQtyForLoan(loan);
-      const qtyReturn = Number(document.getElementById('kbl-jumlah').value);
-      if (qtyReturn <= 0 || qtyReturn > sisa) {
-        showToast(`Jumlah pengembalian harus antara 1 sampai ${sisa} unit.`, 'error');
-        return;
-      }
-
-      btn.disabled = true;
-      try {
-        showLoader('Mencatat pengembalian & memperbarui stok inventaris...');
-        const photoData = await readFileAsBase64(document.getElementById('kbl-foto').files[0]);
-
-        const payload = {
-          idPeminjaman: loan.id,
-          tanggalPengembalian: document.getElementById('kbl-tanggal').value,
-          jumlahDikembalikan: qtyReturn,
-          kondisiBarang: document.getElementById('kbl-kondisi').value,
-          catatan: document.getElementById('kbl-catatan').value.trim(),
-          petugasPenerima: document.getElementById('kbl-petugas').value.trim(),
-          photoBase64: photoData ? photoData.base64 : '',
-          photoMime: photoData ? photoData.mime : '',
-          photoName: photoData ? photoData.name : ''
-        };
-
-        const res = await apiRequest('submitReturn', payload);
-        document.getElementById('form-pengembalian').reset();
-        document.getElementById('kbl-tanggal').value = new Date().toISOString().split('T')[0];
-        document.getElementById('kbl-loan-details').classList.add('hidden');
-        document.getElementById('kbl-foto-preview').classList.add('hidden');
-
-        showToast(`Pengembalian dicatat (${res.data.statusPengembalian}). ID: ${res.data.id}`, 'success');
-        await syncAllData(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-        btn.disabled = false;
-      }
-    }
-
-    function renderPublicReturns() {
-      const container = document.getElementById('list-public-kbl');
-      if (appState.pengembalian.length === 0) {
-        container.innerHTML = '<p class="text-slate-400 text-center py-8">Belum ada riwayat pengembalian.</p>';
-        return;
-      }
-      container.innerHTML = appState.pengembalian.slice(0, 20).map(r => `
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono font-bold text-navy-900">${escapeHtml(r.id)}</span>
-            ${renderStatusBadge(r.statusPengembalian)}
-          </div>
-          <p class="font-semibold text-navy-900">${escapeHtml(r.namaBarang)} (${r.jumlahDikembalikan}/${r.jumlahDipinjam} unit)</p>
-          <p class="text-slate-600">Peminjam: ${escapeHtml(r.namaPeminjam)} • Kondisi: <strong>${escapeHtml(r.kondisiBarang)}</strong></p>
-          <p class="text-[11px] text-slate-400">Kembali: ${formatDateID(r.tanggalPengembalian)} • Penerima: ${escapeHtml(r.petugasPenerima)}</p>
-        </div>
-      `).join('');
-    }
-
-    /* =========================================================================
-       10. ADMIN AUTHENTICATION & MANAGEMENT PANEL
-    ========================================================================= */
-    function handleAdminNavClick() {
-      if (appState.adminSession) {
-        navigateTo('admin');
-      } else {
-        openModal('modal-login');
-      }
-    }
-
-    function updateAdminHeaderUI() {
-      const isLoggedIn = Boolean(appState.adminSession);
-      const label = document.getElementById('header-admin-label');
-      const headerGasBtn = document.getElementById('header-gas-btn');
-      const headerSettingsBtn = document.getElementById('header-settings-btn');
-      const mobileGasBtn = document.getElementById('mobile-gas-btn');
-      const mobileSettingsBtn = document.getElementById('mobile-settings-btn');
-
-      if (isLoggedIn) {
-        label.textContent = 'Panel Admin';
-        document.getElementById('admin-user-display').textContent = `${appState.adminSession.nama} (${appState.adminSession.role})`;
-
-        if (headerGasBtn) {
-          headerGasBtn.classList.remove('hidden');
-          headerGasBtn.classList.add('hidden', 'sm:inline-flex');
-        }
-        if (headerSettingsBtn) {
-          headerSettingsBtn.classList.remove('hidden');
-          headerSettingsBtn.classList.add('inline-flex');
-        }
-        if (mobileGasBtn) {
-          mobileGasBtn.classList.remove('hidden');
-          mobileGasBtn.classList.add('flex');
-        }
-        if (mobileSettingsBtn) {
-          mobileSettingsBtn.classList.remove('hidden');
-          mobileSettingsBtn.classList.add('flex');
-        }
-      } else {
-        label.textContent = 'Login Admin';
-
-        if (headerGasBtn) {
-          headerGasBtn.classList.add('hidden');
-          headerGasBtn.classList.remove('sm:inline-flex');
-        }
-        if (headerSettingsBtn) {
-          headerSettingsBtn.classList.add('hidden');
-          headerSettingsBtn.classList.remove('inline-flex');
-        }
-        if (mobileGasBtn) {
-          mobileGasBtn.classList.add('hidden');
-          mobileGasBtn.classList.remove('flex');
-        }
-        if (mobileSettingsBtn) {
-          mobileSettingsBtn.classList.add('hidden');
-          mobileSettingsBtn.classList.remove('flex');
-        }
-      }
-    }
-
-    async function handleAdminLogin(e) {
-      e.preventDefault();
-      const username = document.getElementById('login-user').value.trim();
-      const password = document.getElementById('login-pass').value;
-      try {
-        showLoader('Memverifikasi kredensial admin...');
-        let sessionData;
-
-        // Mode Konfigurasi Awal: Jika URL GAS belum terhubung, izinkan login kredensial default untuk setup
-        if (!appState.gasUrl) {
-          if (username.toLowerCase() === 'admin' && password === 'saras009') {
-            sessionData = {
-              id: 'USR-001',
-              nama: 'Admin Sarpras (Mode Setup Awal)',
-              username: 'admin',
-              role: 'ADMIN',
-              token: ''
-            };
-          } else {
-            throw new Error('URL GAS belum terhubung. Gunakan akun awal (admin / saras009) untuk konfigurasi pertama.');
-          }
-        } else {
-          const res = await apiRequest('loginAdmin', { username, password });
-          sessionData = res.data;
-        }
-
-        appState.adminSession = sessionData;
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
-        closeModal('modal-login');
-        document.getElementById('login-pass').value = '';
-        updateAdminHeaderUI();
-        showToast(`Selamat datang, ${sessionData.nama}!`, 'success');
-
-        const targetModal = appState.pendingModal;
-        appState.pendingModal = null;
-
-        if (!appState.gasUrl) {
-          openSetupModal();
-          showToast('Silakan tempelkan URL Web App Google Apps Script untuk menghubungkan database.', 'info');
-        } else if (targetModal === 'modal-setup') {
-          openSetupModal();
-        } else if (targetModal === 'modal-settings') {
-          openSettingsModal();
-        } else {
-          navigateTo('admin');
-        }
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-      }
-    }
-
-    function logoutAdmin(showNotif = true) {
-      appState.adminSession = null;
-      appState.pendingModal = null;
-      sessionStorage.removeItem(SESSION_KEY);
-      closeModal('modal-setup');
-      closeModal('modal-settings');
-      updateAdminHeaderUI();
-      if (showNotif) showToast('Anda telah keluar dari Panel Admin.', 'info');
-      navigateTo('landing');
-    }
-
-    async function loadAdminFullData(showLoading = true) {
-      if (!appState.adminSession) return;
-      if (!appState.gasUrl) {
-        openSetupModal();
-        return;
-      }
-      if (showLoading) showLoader('Memuat data lengkap administrasi...');
-      try {
-        const res = await apiRequest('getAdminData');
-        appState.pengaduan = res.data.pengaduan || [];
-        appState.peminjaman = res.data.peminjaman || [];
-        appState.pengembalian = res.data.pengembalian || [];
-        appState.inventaris = res.data.inventaris || [];
-        appState.users = res.data.users || [];
-        appState.logs = res.data.logs || [];
-
-        renderAdminComplaints();
-        renderAdminLoans();
-        renderAdminInventory();
-        renderAdminUsers();
-        renderAdminLogs();
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        if (showLoading) hideLoader();
-      }
-    }
-
-    // --- Admin Complaints ---
-    function resetAdminAduFilter() {
-      document.getElementById('adm-f-adu-q').value = '';
-      document.getElementById('adm-f-adu-kat').value = '';
-      document.getElementById('adm-f-adu-status').value = '';
-      document.getElementById('adm-f-adu-tgl').value = '';
-      renderAdminComplaints();
-    }
-
-    function renderAdminComplaints() {
-      const q = document.getElementById('adm-f-adu-q').value.toLowerCase();
-      const kat = document.getElementById('adm-f-adu-kat').value;
-      const st = document.getElementById('adm-f-adu-status').value;
-      const tgl = document.getElementById('adm-f-adu-tgl').value;
-
-      const list = appState.pengaduan.filter(x => {
-        if (q && !`${x.id} ${x.namaPelapor} ${x.lokasi} ${x.namaBarang}`.toLowerCase().includes(q)) return false;
-        if (kat && x.kategori !== kat) return false;
-        if (st && x.status !== st) return false;
-        if (tgl && !(x.timestamp || '').startsWith(tgl)) return false;
-        return true;
-      });
-
-      const tbody = document.getElementById('adm-table-adu');
-      if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data pengaduan sesuai filter.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = list.map(x => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-3"><span class="font-mono font-bold text-navy-900">${escapeHtml(x.id)}</span><div class="text-[11px] text-slate-400">${formatTimestampID(x.timestamp)}</div></td>
-          <td class="py-3 px-3"><strong>${escapeHtml(x.namaPelapor)}</strong><div class="text-[11px] text-slate-500">${escapeHtml(x.jabatan)} • ${escapeHtml(x.noHp || '-')}</div></td>
-          <td class="py-3 px-3"><strong>${escapeHtml(x.namaBarang)}</strong> (${escapeHtml(x.lokasi)})<div class="text-[11px] text-slate-500">${escapeHtml(x.kategori)}</div>${x.linkFoto ? `<a href="${escapeHtml(x.linkFoto)}" target="_blank" class="text-[11px] text-accent-600 font-semibold hover:underline"><i class="fa-solid fa-image mr-1"></i>Lihat Foto Bukti</a>` : ''}</td>
-          <td class="py-3 px-3">${renderPriorityBadge(x.prioritas)}</td>
-          <td class="py-3 px-3">${renderStatusBadge(x.status)}</td>
-          <td class="py-3 px-3">
-            <button onclick="openEditComplaintModal('${escapeHtml(x.id)}')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold">Proses</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function openEditComplaintModal(id) {
-      const item = appState.pengaduan.find(x => x.id === id);
-      if (!item) return;
-      document.getElementById('edit-adu-id').value = item.id;
-      document.getElementById('edit-adu-status').value = item.status;
-      document.getElementById('edit-adu-note').value = item.catatanAdmin || '';
-      document.getElementById('edit-adu-summary').innerHTML = `
-        <p><strong>ID:</strong> ${escapeHtml(item.id)} | <strong>Pelapor:</strong> ${escapeHtml(item.namaPelapor)}</p>
-        <p><strong>Lokasi & Barang:</strong> ${escapeHtml(item.lokasi)} — ${escapeHtml(item.namaBarang)}</p>
-        <p><strong>Deskripsi:</strong> ${escapeHtml(item.deskripsi)}</p>
-      `;
-      openModal('modal-edit-adu');
-    }
-
-    async function handleAdminUpdateComplaint(e) {
-      e.preventDefault();
-      try {
-        showLoader('Memperbarui status pengaduan...');
-        await apiRequest('updateComplaint', {
-          id: document.getElementById('edit-adu-id').value,
-          status: document.getElementById('edit-adu-status').value,
-          catatanAdmin: document.getElementById('edit-adu-note').value.trim()
-        });
-        closeModal('modal-edit-adu');
-        showToast('Status pengaduan berhasil diperbarui.', 'success');
-        await syncAllData(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-      }
-    }
-
-    // --- Admin Loans ---
-    function renderAdminLoans() {
-      const q = document.getElementById('adm-f-pjm-q').value.toLowerCase();
-      const st = document.getElementById('adm-f-pjm-status').value;
-      const tgl = document.getElementById('adm-f-pjm-tgl').value;
-
-      const list = appState.peminjaman.filter(x => {
-        if (q && !`${x.id} ${x.namaPeminjam} ${x.namaBarang} ${x.kodeBarang}`.toLowerCase().includes(q)) return false;
-        if (st && x.status !== st) return false;
-        if (tgl && x.tanggalPinjam !== tgl) return false;
-        return true;
-      });
-
-      const tbody = document.getElementById('adm-table-pjm');
-      if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data peminjaman.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = list.map(x => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-3"><span class="font-mono font-bold text-navy-900">${escapeHtml(x.id)}</span><div class="text-[11px] text-slate-400">${formatTimestampID(x.timestamp)}</div></td>
-          <td class="py-3 px-3"><strong>${escapeHtml(x.namaPeminjam)}</strong><div class="text-[11px] text-slate-500">${escapeHtml(x.jabatan)} • ${escapeHtml(x.noHp || '-')}</div></td>
-          <td class="py-3 px-3"><strong>${escapeHtml(x.namaBarang)}</strong> (${x.jumlah} unit)<div class="text-[11px] text-slate-500">${escapeHtml(x.lokasiPenggunaan)} • ${escapeHtml(x.keperluan)}</div></td>
-          <td class="py-3 px-3">${formatDateID(x.tanggalPinjam)} s.d.<br>${formatDateID(x.rencanaKembali)}</td>
-          <td class="py-3 px-3">${renderStatusBadge(x.status)}</td>
-          <td class="py-3 px-3">
-            ${['Menunggu Persetujuan', 'Disetujui'].includes(x.status)
-              ? `<button onclick="openEditLoanModal('${escapeHtml(x.id)}')" class="px-3 py-1.5 rounded-lg bg-accent-600 hover:bg-accent-700 text-white text-[11px] font-bold">Verifikasi / Serah</button>`
-              : `<span class="text-slate-400 text-[11px]">Tersimpan</span>`
-            }
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function openEditLoanModal(id) {
-      const item = appState.peminjaman.find(x => x.id === id);
-      if (!item) return;
-      document.getElementById('edit-pjm-id').value = item.id;
-      document.getElementById('edit-pjm-note').value = item.persetujuanAdmin || '';
-      document.getElementById('edit-pjm-petugas').value = appState.adminSession ? appState.adminSession.nama : '';
-      document.getElementById('edit-pjm-summary').innerHTML = `
-        <p><strong>ID:</strong> ${escapeHtml(item.id)} | <strong>Peminjam:</strong> ${escapeHtml(item.namaPeminjam)}</p>
-        <p><strong>Barang:</strong> ${escapeHtml(item.namaBarang)} (${escapeHtml(item.kodeBarang)}) — <strong>${item.jumlah} unit</strong></p>
-        <p><strong>Keperluan:</strong> ${escapeHtml(item.keperluan)} (${escapeHtml(item.lokasiPenggunaan)})</p>
-      `;
-      openModal('modal-edit-pjm');
-    }
-
-    async function handleAdminUpdateLoan(e) {
-      e.preventDefault();
-      try {
-        showLoader('Memproses status & memvalidasi stok di server...');
-        await apiRequest('processLoan', {
-          id: document.getElementById('edit-pjm-id').value,
-          newStatus: document.getElementById('edit-pjm-action').value,
-          note: document.getElementById('edit-pjm-note').value.trim(),
-          petugasPenyerah: document.getElementById('edit-pjm-petugas').value.trim()
-        });
-        closeModal('modal-edit-pjm');
-        showToast('Transaksi peminjaman berhasil diproses.', 'success');
-        await syncAllData(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-      }
-    }
-
-    // --- Admin Inventory ---
-    function renderAdminInventory() {
-      const tbody = document.getElementById('adm-table-inv');
-      if (appState.inventaris.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data inventaris.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = appState.inventaris.map(x => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-3 font-mono font-bold text-navy-900">${escapeHtml(x.kodeBarang)}</td>
-          <td class="py-3 px-3 font-semibold">${escapeHtml(x.namaBarang)}</td>
-          <td class="py-3 px-3">${x.jumlahBarang}</td>
-          <td class="py-3 px-3 text-amber-600 font-semibold">${x.jumlahDipinjam}</td>
-          <td class="py-3 px-3 text-emerald-600 font-bold">${x.jumlahTersedia}</td>
-          <td class="py-3 px-3">${escapeHtml(x.kondisi)}</td>
-          <td class="py-3 px-3">${escapeHtml(x.tahunPengadaan)} • ${escapeHtml(x.ruang)}</td>
-          <td class="py-3 px-3 whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
-              <button onclick="openInventoryModal('${escapeHtml(x.kodeBarang)}')" class="px-2.5 py-1 rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-800 font-bold text-[11px] transition-colors">
-                <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
-              </button>
-              <button onclick="openDeleteInventoryModal('${escapeHtml(x.kodeBarang)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] transition-colors">
-                <i class="fa-solid fa-trash-can mr-1"></i>Hapus
-              </button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function openInventoryModal(kode = '') {
-      const isEdit = Boolean(kode);
-      document.getElementById('inv-mode').value = isEdit ? 'edit' : 'add';
-      document.getElementById('modal-inv-title').textContent = isEdit ? 'Edit Barang Inventaris' : 'Tambah Barang Inventaris';
-      document.getElementById('inv-kode').readOnly = isEdit;
-
-      if (isEdit) {
-        const item = appState.inventaris.find(x => x.kodeBarang === kode);
-        if (!item) return;
-        document.getElementById('inv-kode').value = item.kodeBarang;
-        document.getElementById('inv-nama').value = item.namaBarang;
-        document.getElementById('inv-total').value = item.jumlahBarang;
-        document.getElementById('inv-kondisi').value = item.kondisi;
-        document.getElementById('inv-tahun').value = item.tahunPengadaan;
-        document.getElementById('inv-ruang').value = item.ruang;
-        document.getElementById('inv-ket').value = item.keterangan || '';
-      } else {
-        document.getElementById('inv-kode').value = '';
-        document.getElementById('inv-nama').value = '';
-        document.getElementById('inv-total').value = 1;
-        document.getElementById('inv-kondisi').value = 'Baik';
-        document.getElementById('inv-tahun').value = new Date().getFullYear();
-        document.getElementById('inv-ruang').value = '';
-        document.getElementById('inv-ket').value = '';
-      }
-      openModal('modal-inv');
-    }
-
-    async function handleSaveInventory(e) {
-      e.preventDefault();
-      try {
-        showLoader('Menyimpan data inventaris ke Spreadsheet...');
-        await apiRequest('saveInventory', {
-          mode: document.getElementById('inv-mode').value,
-          kodeBarang: document.getElementById('inv-kode').value.trim().toUpperCase(),
-          namaBarang: document.getElementById('inv-nama').value.trim(),
-          jumlahBarang: Number(document.getElementById('inv-total').value),
-          kondisi: document.getElementById('inv-kondisi').value,
-          tahunPengadaan: document.getElementById('inv-tahun').value,
-          ruang: document.getElementById('inv-ruang').value.trim(),
-          keterangan: document.getElementById('inv-ket').value.trim()
-        });
-        closeModal('modal-inv');
-        showToast('Data inventaris berhasil disimpan.', 'success');
-        await syncAllData(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-      }
-    }
-
-    function openDeleteInventoryModal(kode) {
-      const item = appState.inventaris.find(x => x.kodeBarang === kode);
-      if (!item) return;
-
-      if (Number(item.jumlahDipinjam) > 0) {
-        showToast(`Barang "${item.namaBarang}" tidak dapat dihapus karena masih ada ${item.jumlahDipinjam} unit yang sedang dipinjam.`, 'warning');
-        return;
-      }
-
-      document.getElementById('del-inv-kode').value = item.kodeBarang;
-      document.getElementById('del-inv-summary').innerHTML = `
-        <p><strong>Kode Barang:</strong> <span class="font-mono">${escapeHtml(item.kodeBarang)}</span></p>
-        <p><strong>Nama Barang:</strong> ${escapeHtml(item.namaBarang)}</p>
-        <p><strong>Stok & Lokasi:</strong> ${item.jumlahBarang} unit (${escapeHtml(item.ruang || '-')})</p>
-      `;
-      openModal('modal-confirm-delete');
-    }
-
-    async function handleConfirmDeleteInventory() {
-      const kodeBarang = document.getElementById('del-inv-kode').value;
-      if (!kodeBarang) return;
-
-      try {
-        showLoader('Menghapus barang inventaris dari Spreadsheet...');
-        await apiRequest('deleteInventory', { kodeBarang });
-        closeModal('modal-confirm-delete');
-        showToast('Barang inventaris berhasil dihapus.', 'success');
-        await syncAllData(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-      }
-    }
-
-    // --- Admin Users & Logs ---
-    function renderAdminUsers() {
-      const tbody = document.getElementById('adm-table-users');
-      if (appState.users.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data pengguna.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = appState.users.map(u => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 font-mono">${escapeHtml(u.id)}</td>
-          <td class="py-2.5 px-3 font-semibold">${escapeHtml(u.nama)}</td>
-          <td class="py-2.5 px-3">${escapeHtml(u.username)}</td>
-          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-navy-50 text-navy-800 font-bold text-[11px]">${escapeHtml(u.role)}</span></td>
-          <td class="py-2.5 px-3">${renderStatusBadge(u.statusAkun)}</td>
-        </tr>
-      `).join('');
-    }
-
-    function openUserModal() {
-      openModal('modal-user');
-    }
-
-    async function handleSaveUser(e) {
-      e.preventDefault();
-      try {
-        showLoader('Membuat akun & mengenkripsi password...');
-        await apiRequest('createUser', {
-          nama: document.getElementById('usr-nama').value.trim(),
-          username: document.getElementById('usr-username').value.trim(),
-          password: document.getElementById('usr-password').value,
-          role: document.getElementById('usr-role').value
-        });
-        closeModal('modal-user');
-        document.getElementById('usr-nama').value = '';
-        document.getElementById('usr-username').value = '';
-        document.getElementById('usr-password').value = '';
-        showToast('Akun petugas/admin berhasil dibuat.', 'success');
-        await loadAdminFullData(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        hideLoader();
-      }
-    }
-
-    function renderAdminLogs() {
-      const tbody = document.getElementById('adm-table-logs');
-      if (appState.logs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada log aktivitas.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = appState.logs.map(l => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 text-slate-500">${formatTimestampID(l.timestamp)}</td>
-          <td class="py-2.5 px-3 font-semibold">${escapeHtml(l.pengguna)}</td>
-          <td class="py-2.5 px-3">${escapeHtml(l.modul)}</td>
-          <td class="py-2.5 px-3 font-mono">${escapeHtml(l.idTransaksi)}</td>
-          <td class="py-2.5 px-3"><strong>${escapeHtml(l.aktivitas)}</strong> — ${escapeHtml(l.keterangan)}</td>
-        </tr>
-      `).join('');
-    }
-
-    /* =========================================================================
-       11. LAPORAN RESMI (PRINT PDF & EXPORT EXCEL)
-    ========================================================================= */
-    function generateReport(format) {
-      const type = document.getElementById('rep-type').value;
-      const start = document.getElementById('rep-start').value;
-      const end = document.getElementById('rep-end').value;
-      const today = new Date().toISOString().split('T')[0];
-
-      const inRange = (dateStr) => {
-        if (!dateStr) return true;
-        const d = String(dateStr).substring(0, 10);
-        if (start && d < start) return false;
-        if (end && d > end) return false;
-        return true;
-      };
-
-      let title = '';
-      let headers = [];
-      let rows = [];
-
-      if (type === 'pengaduan_periode') {
-        title = 'LAPORAN PENGADUAN SARANA DAN PRASARANA';
-        headers = ['ID Tiket', 'Tanggal', 'Pelapor', 'Lokasi', 'Kategori', 'Barang/Fasilitas', 'Prioritas', 'Status'];
-        rows = appState.pengaduan.filter(x => inRange(x.timestamp)).map(x => [
-          x.id, formatTimestampID(x.timestamp), x.namaPelapor, x.lokasi, x.kategori, x.namaBarang, x.prioritas, x.status
-        ]);
-      } else if (type === 'pengaduan_kategori') {
-        title = 'REKAPITULASI PENGADUAN BERDASARKAN KATEGORI';
-        headers = ['Kategori Pengaduan', 'Total Laporan', 'Selesai', 'Dalam Proses / Baru'];
-        const map = {};
-        appState.pengaduan.filter(x => inRange(x.timestamp)).forEach(x => {
-          if (!map[x.kategori]) map[x.kategori] = { total: 0, selesai: 0, proses: 0 };
-          map[x.kategori].total++;
-          if (x.status === 'Selesai') map[x.kategori].selesai++;
-          else map[x.kategori].proses++;
-        });
-        rows = Object.keys(map).map(k => [k, map[k].total, map[k].selesai, map[k].proses]);
-      } else if (type === 'peminjaman') {
-        title = 'LAPORAN PEMINJAMAN BARANG INVENTARIS';
-        headers = ['ID Peminjaman', 'Peminjam', 'Barang', 'Jumlah', 'Tgl Pinjam', 'Rencana Kembali', 'Status'];
-        rows = appState.peminjaman.filter(x => inRange(x.tanggalPinjam)).map(x => [
-          x.id, x.namaPeminjam, x.namaBarang, x.jumlah, formatDateID(x.tanggalPinjam), formatDateID(x.rencanaKembali), x.status
-        ]);
-      } else if (type === 'pengembalian') {
-        title = 'LAPORAN PENGEMBALIAN BARANG INVENTARIS';
-        headers = ['ID Kembali', 'ID Pinjam', 'Tgl Kembali', 'Peminjam', 'Barang', 'Jml Kembali', 'Kondisi', 'Petugas'];
-        rows = appState.pengembalian.filter(x => inRange(x.tanggalPengembalian)).map(x => [
-          x.id, x.idPeminjaman, formatDateID(x.tanggalPengembalian), x.namaPeminjam, x.namaBarang, x.jumlahDikembalikan, x.kondisiBarang, x.petugasPenerima
-        ]);
-      } else if (type === 'sedang_dipinjam') {
-        title = 'LAPORAN BARANG MASIH DIPINJAM';
-        headers = ['ID Peminjaman', 'Peminjam', 'Barang', 'Jumlah', 'Lokasi', 'Tgl Pinjam', 'Rencana Kembali'];
-        rows = appState.peminjaman.filter(x => ['Sedang Dipinjam', 'Menunggu Pengembalian'].includes(x.status)).map(x => [
-          x.id, x.namaPeminjam, x.namaBarang, x.jumlah, x.lokasiPenggunaan, formatDateID(x.tanggalPinjam), formatDateID(x.rencanaKembali)
-        ]);
-      } else if (type === 'terlambat') {
-        title = 'LAPORAN PEMINJAMAN TERLAMBAT DIKEMBALIKAN';
-        headers = ['ID Peminjaman', 'Peminjam', 'No HP', 'Barang', 'Jumlah', 'Batas Kembali', 'Status'];
-        rows = appState.peminjaman.filter(x => ['Sedang Dipinjam', 'Menunggu Pengembalian'].includes(x.status) && x.rencanaKembali < today).map(x => [
-          x.id, x.namaPeminjam, x.noHp || '-', x.namaBarang, x.jumlah, formatDateID(x.rencanaKembali), x.status
-        ]);
-      } else if (type === 'aktivitas') {
-        title = 'REKAPITULASI LOG AKTIVITAS LAYANAN SARPRAS';
-        headers = ['Timestamp', 'Pengguna', 'Modul', 'ID Transaksi', 'Aktivitas', 'Keterangan'];
-        rows = appState.logs.filter(x => inRange(x.timestamp)).map(x => [
-          formatTimestampID(x.timestamp), x.pengguna, x.modul, x.idTransaksi, x.aktivitas, x.keterangan
-        ]);
-      }
-
-      if (format === 'excel') {
-        const wsData = [
-          ['PEMERINTAH KOTA MALANG - DINAS PENDIDIKAN DAN KEBUDAYAAN'],
-          ['SMP NEGERI 9 MALANG — SARAS 009'],
-          [title],
-          [`Tanggal Cetak: ${formatDateID(today)}`],
-          [],
-          headers,
-          ...rows
-        ];
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(wsData);
-        XLSX.utils.book_append_sheet(wb, ws, 'Laporan');
-        XLSX.writeFile(wb, `SARAS009_${type}_${today}.xlsx`);
-        showToast('Laporan Excel (.xlsx) berhasil diunduh.', 'success');
-      } else {
-        const printArea = document.getElementById('print-area');
-        printArea.innerHTML = buildFormalPrintHTML(title, headers, rows, start, end);
-        window.print();
-      }
-    }
-
-    function printReturnHistory() {
-      const headers = ['ID Kembali', 'ID Pinjam', 'Tanggal', 'Peminjam', 'Barang', 'Jml', 'Kondisi', 'Petugas'];
-      const rows = appState.pengembalian.map(r => [
-        r.id, r.idPeminjaman, formatDateID(r.tanggalPengembalian), r.namaPeminjam, r.namaBarang, r.jumlahDikembalikan, r.kondisiBarang, r.petugasPenerima
-      ]);
-      document.getElementById('print-area').innerHTML = buildFormalPrintHTML('RIWAYAT PENGEMBALIAN BARANG INVENTARIS', headers, rows, '', '');
-      window.print();
-    }
-
-    function buildFormalPrintHTML(title, headers, rows, start, end) {
-      const periodText = (start || end) ? `Periode: ${start ? formatDateID(start) : 'Awal'} s.d. ${end ? formatDateID(end) : 'Sekarang'}` : 'Semua Periode';
-      return `
-        <div style="font-family: 'Inter', Arial, sans-serif; color: #000;">
-          <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 16px;">
-            <div style="font-size: 13px; font-weight: 700;">PEMERINTAH KOTA MALANG</div>
-            <div style="font-size: 13px; font-weight: 700;">DINAS PENDIDIKAN DAN KEBUDAYAAN</div>
-            <div style="font-size: 18px; font-weight: 800; margin-top: 2px;">SMP NEGERI 9 MALANG</div>
-            <div style="font-size: 11px; margin-top: 2px;">Sistem Administrasi dan Respons Sarana Prasarana (SARAS 009)</div>
-          </div>
-          <div style="text-align: center; margin-bottom: 14px;">
-            <div style="font-size: 14px; font-weight: 800; text-decoration: underline;">${escapeHtml(title)}</div>
-            <div style="font-size: 11px; margin-top: 4px;">${escapeHtml(periodText)} | Tanggal Cetak: ${formatDateID(new Date().toISOString().split('T')[0])}</div>
-          </div>
-          <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
-            <thead>
-              <tr style="background: #f1f5f9;">
-                <th style="border: 1px solid #334155; padding: 6px; text-align: center;">No</th>
-                ${headers.map(h => `<th style="border: 1px solid #334155; padding: 6px; text-align: left;">${escapeHtml(h)}</th>`).join('')}
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.length === 0
-                ? `<tr><td colspan="${headers.length + 1}" style="border: 1px solid #334155; padding: 14px; text-align: center;">Tidak ada data pada periode ini.</td></tr>`
-                : rows.map((r, idx) => `
-                  <tr>
-                    <td style="border: 1px solid #334155; padding: 6px; text-align: center;">${idx + 1}</td>
-                    ${r.map(c => `<td style="border: 1px solid #334155; padding: 6px;">${escapeHtml(String(c ?? '-'))}</td>`).join('')}
-                  </tr>
-                `).join('')
-              }
-            </tbody>
-          </table>
-          <div style="display: flex; justify-content: space-between; margin-top: 36px; font-size: 12px;">
-            <div style="text-align: center; width: 220px;">
-              <div>Mengetahui,</div>
-              <div>Kepala SMP Negeri 9 Malang</div>
-              <div style="height: 64px;"></div>
-              <div style="font-weight: 700; text-decoration: underline;">( ......................................... )</div>
-              <div>NIP. ..............................</div>
-            </div>
-            <div style="text-align: center; width: 220px;">
-              <div>Malang, ${formatDateID(new Date().toISOString().split('T')[0])}</div>
-              <div>Petugas Sarana & Prasarana</div>
-              <div style="height: 64px;"></div>
-              <div style="font-weight: 700; text-decoration: underline;">${escapeHtml(appState.adminSession ? appState.adminSession.nama : '( ......................................... )')}</div>
-              <div>NIP. ..............................</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function showReceiptModal(title, fields) {
-      document.getElementById('receipt-title').textContent = title;
-      const html = Object.entries(fields).map(([k, v]) => `
-        <div class="flex justify-between gap-2 border-b border-slate-200/70 pb-1 last:border-0">
-          <span class="text-slate-500">${escapeHtml(k)}</span>
-          <strong class="text-navy-900 text-right">${escapeHtml(String(v))}</strong>
-        </div>
-      `).join('');
-      document.getElementById('receipt-body').innerHTML = html;
-      appState.lastReceiptHtml = `
-        <div style="max-width: 480px; margin: 0 auto; font-family: Arial, sans-serif; border: 1px solid #000; padding: 20px;">
-          <h2 style="text-align:center; margin:0;">SARAS 009 — SMP NEGERI 9 MALANG</h2>
-          <p style="text-align:center; font-size:12px; margin:4px 0 16px;">${escapeHtml(title)}</p>
-          <table style="width:100%; font-size:12px; border-collapse:collapse;">
-            ${Object.entries(fields).map(([k, v]) => `<tr><td style="padding:5px 0; color:#555;">${escapeHtml(k)}</td><td style="padding:5px 0; text-align:right; font-weight:bold;">${escapeHtml(String(v))}</td></tr>`).join('')}
-          </table>
-        </div>
-      `;
-      openModal('modal-receipt');
-    }
-
-    function printCurrentReceipt() {
-      document.getElementById('print-area').innerHTML = appState.lastReceiptHtml;
-      window.print();
-    }
-
-    /* =========================================================================
-       12. UTILITY FUNCTIONS
-    ========================================================================= */
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
     }
 
     function formatDateID(dateStr) {
@@ -3425,23 +2078,23 @@ function doPost(e) {
       }
       case 'deleteInventory': {
         const admin = requireAdmin(token);
-        return jsonResponse({ success: true, data: deleteInventory(data, admin) });
-      }
-      case 'createUser': {
-        const admin = requireAdmin(token);
-        return jsonResponse({ success: true, data: createUser(data, admin) });
-      }
-      case 'updateCredentials': {
-        const admin = requireAdmin(token);
-        return jsonResponse({ success: true, data: updateCredentials(data, admin) });
-      }
-      default:
-        throw new Error('Action tidak dikenali: ' + action);
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : 'ping';
+    if (action === 'getPublicData') {
+      return jsonResponse({
+        success: true,
+        data: getPublicData()
+      });
     }
+    return jsonResponse({
+      success: true,
+      message: 'API SARAS 009 SMP Negeri 9 Malang aktif.',
+      data: { spreadsheetName: getSS().getName() }
+    });
   } catch (err) {
     return jsonResponse({
       success: false,
-      code: err.code || 'ERROR',
       message: err.message || String(err)
     });
   }
@@ -3499,11 +2152,25 @@ function getSheetRows(name) {
 }
 
 function mapInventaris(rows) {
-  return rows.map(r => ({
-    kodeBarang: String(r[0]), namaBarang: String(r[1]),
-    jumlahBarang: Number(r[2] || 0), jumlahDipinjam: Number(r[3] || 0), jumlahTersedia: Number(r[4] || 0),
-    kondisi: String(r[5]), tahunPengadaan: String(r[6]), ruang: String(r[7]), keterangan: String(r[8] || '')
-  }));
+  return rows
+    .filter(r => String(r[0] || '').trim() !== '' || String(r[1] || '').trim() !== '')
+    .map(r => {
+      const total = Number(r[2] || 0);
+      const dipinjam = Number(r[3] || 0);
+      const hasTersediaCol = r[4] !== '' && r[4] !== null && r[4] !== undefined;
+      const tersedia = hasTersediaCol ? Number(r[4] || 0) : Math.max(0, total - dipinjam);
+      return {
+        kodeBarang: String(r[0] || '').trim(),
+        namaBarang: String(r[1] || '').trim(),
+        jumlahBarang: total,
+        jumlahDipinjam: dipinjam,
+        jumlahTersedia: tersedia,
+        kondisi: String(r[5] || 'Baik').trim(),
+        tahunPengadaan: String(r[6] || '').trim(),
+        ruang: String(r[7] || '').trim(),
+        keterangan: String(r[8] || '').trim()
+      };
+    });
 }
 
 function mapPengaduan(rows, includePrivate) {
