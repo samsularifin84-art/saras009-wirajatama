@@ -1,823 +1,9 @@
 <!DOCTYPE html>
-<html lang="id"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMjI4NDY4NDQyNjU0MTQzMTQ2MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Y3OTljYzc0OTI4YmYwZDVfc2FyYXMtMDA5Lmh0bWwtNzYifSwiZXhwIjoxNzk2MzkzMTU2LCJpYXQiOjE3OTYzODk1NTYsImFsZyI6IlJTMjU2In0.FmIgadu63Nbu3lbKDg8P9eqzpBSt3Z36de0kENZ66WK_l-186g--L56MtrbuvsvCJj3wBrFWy2Cz5G7JHkvgakVyowI_aazbUBMySSZd_8cwtm8SZVAfGR9TNG6KMT7hv7Bv63Ggb4D4OtbeHiYf-vyCQmEaqWZ5BMwEKlAdLrd-LzV_0IVqxYOBNr__yIkVMAAUHRoPOm94KfzqBw5GvLP4NLL8MhBvrQqmAEF2O7qk1l_BpApC0RdQOESW-G5-GhZnBVThOjqvJyZgdIa-coMnsEmzS613FgsYh1T7SupAvKTxO7hDfqjkHFWjQDZIZThp_iokbD_zsqJz4kj4WA","c_f799cc74928bf0d5_saras-009.html-76")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SARAS 009 | Sistem Administrasi &amp; Respons Sarana Prasarana - SMP Negeri 9 Malang</title>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SARAS 009 | Sistem Administrasi & Respons Sarana Prasarana - SMP Negeri 9 Malang</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -859,18 +45,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   </script>
 
   <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Chart.js for Real-time Statistics -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <!-- SheetJS for Excel Export -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
     body {
@@ -933,7 +119,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.right-4{right:1rem}.top-0{top:0px}.top-4{top:1rem}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.z-\[100\]{z-index:100}.z-\[90\]{z-index:90}.mx-4{margin-left:1rem;margin-right:1rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-4{margin-bottom:1rem}.mr-1{margin-right:0.25rem}.mr-1\.5{margin-right:0.375rem}.mr-2{margin-right:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-16{height:4rem}.h-6{height:1.5rem}.h-64{height:16rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.max-h-36{max-height:9rem}.max-h-44{max-height:11rem}.max-h-72{max-height:18rem}.max-h-\[540px\]{max-height:540px}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.min-h-screen{min-height:100vh}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[calc\(100\%-2rem\)\]{width:calc(100% - 2rem)}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-6xl{max-width:72rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-10 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2.5rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-accent-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-accent-200\/80{border-color:rgb(167 243 208 / 0.8)}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-navy-100{--tw-border-opacity:1;border-color:rgb(220 229 242 / var(--tw-border-opacity, 1))}.border-navy-200\/80{border-color:rgb(191 208 232 / 0.8)}.border-navy-800{--tw-border-opacity:1;border-color:rgb(23 48 89 / var(--tw-border-opacity, 1))}.border-navy-900{--tw-border-opacity:1;border-color:rgb(15 35 66 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-emerald-400\/30{border-color:rgb(52 211 153 / 0.3)}.border-t-accent-600{--tw-border-opacity:1;border-top-color:rgb(5 150 105 / var(--tw-border-opacity, 1))}.bg-accent-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-accent-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-accent-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-navy-100{--tw-bg-opacity:1;background-color:rgb(220 229 242 / var(--tw-bg-opacity, 1))}.bg-navy-50{--tw-bg-opacity:1;background-color:rgb(240 244 249 / var(--tw-bg-opacity, 1))}.bg-navy-900{--tw-bg-opacity:1;background-color:rgb(15 35 66 / var(--tw-bg-opacity, 1))}.bg-navy-950{--tw-bg-opacity:1;background-color:rgb(9 22 43 / var(--tw-bg-opacity, 1))}.bg-navy-950\/50{background-color:rgb(9 22 43 / 0.5)}.bg-navy-950\/60{background-color:rgb(9 22 43 / 0.6)}.bg-navy-950\/70{background-color:rgb(9 22 43 / 0.7)}.bg-navy-950\/80{background-color:rgb(9 22 43 / 0.8)}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-accent-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-navy-950{--tw-gradient-from:#09162b var(--tw-gradient-from-position);--tw-gradient-to:rgb(9 22 43 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-navy-900{--tw-gradient-to:rgb(15 35 66 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #0f2342 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-accent-700{--tw-gradient-to:#047857 var(--tw-gradient-to-position)}.to-navy-800{--tw-gradient-to:#173059 var(--tw-gradient-to-position)}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-1{padding-bottom:0.25rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-accent-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-accent-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-accent-500{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.text-accent-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-accent-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-navy-100{--tw-text-opacity:1;color:rgb(220 229 242 / var(--tw-text-opacity, 1))}.text-navy-200{--tw-text-opacity:1;color:rgb(191 208 232 / var(--tw-text-opacity, 1))}.text-navy-300{--tw-text-opacity:1;color:rgb(147 176 216 / var(--tw-text-opacity, 1))}.text-navy-700{--tw-text-opacity:1;color:rgb(31 61 112 / var(--tw-text-opacity, 1))}.text-navy-800{--tw-text-opacity:1;color:rgb(23 48 89 / var(--tw-text-opacity, 1))}.text-navy-900{--tw-text-opacity:1;color:rgb(15 35 66 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-navy-300::placeholder{--tw-placeholder-opacity:1;color:rgb(147 176 216 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-white\/15{--tw-ring-color:rgb(255 255 255 / 0.15)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-accent-500 *::selection{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-accent-500::selection{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.file\:mr-4::file-selector-button{margin-right:1rem}.file\:rounded-xl::file-selector-button{border-radius:0.75rem}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-navy-50::file-selector-button{--tw-bg-opacity:1;background-color:rgb(240 244 249 / var(--tw-bg-opacity, 1))}.file\:px-4::file-selector-button{padding-left:1rem;padding-right:1rem}.file\:py-2::file-selector-button{padding-top:0.5rem;padding-bottom:0.5rem}.file\:text-xs::file-selector-button{font-size:0.75rem;line-height:1rem}.file\:font-bold::file-selector-button{font-weight:700}.file\:text-navy-800::file-selector-button{--tw-text-opacity:1;color:rgb(23 48 89 / var(--tw-text-opacity, 1))}.hover\:border-accent-400:hover{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.hover\:bg-accent-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-accent-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-navy-50:hover{--tw-bg-opacity:1;background-color:rgb(240 244 249 / var(--tw-bg-opacity, 1))}.hover\:bg-navy-800:hover{--tw-bg-opacity:1;background-color:rgb(23 48 89 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:text-navy-900:hover{--tw-text-opacity:1;color:rgb(15 35 66 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:shadow-xl:hover{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:file\:bg-navy-100::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(220 229 242 / var(--tw-bg-opacity, 1))}.focus\:border-accent-400:focus{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.focus\:border-navy-700:focus{--tw-border-opacity:1;border-color:rgb(31 61 112 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-accent-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129 / var(--tw-ring-opacity, 1))}.group:hover .group-hover\:translate-x-1{--tw-translate-x:0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:text-accent-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:inline-flex{display:inline-flex}.sm\:w-64{width:16rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:self-auto{align-self:auto}.sm\:p-10{padding:2.5rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-12{padding-top:3rem;padding-bottom:3rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:p-12{padding:3rem}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:text-5xl{font-size:3rem;line-height:1}}@media print{.print\:block{display:block}}</style></head>
+</head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-accent-500 selection:text-white">
 
   <!-- =====================================================================
@@ -962,16 +148,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-500 to-accent-700 flex items-center justify-center shadow-md ring-2 ring-white/15 group-hover:scale-105 transition-transform">
             <!-- Custom SVG Logo SARAS 009 -->
             <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 21h18"></path>
-              <path d="M5 21V7l7-4 7 4v14"></path>
-              <path d="M9 21v-6h6v6"></path>
-              <path d="M10 10h4"></path>
+              <path d="M3 21h18" />
+              <path d="M5 21V7l7-4 7 4v14" />
+              <path d="M9 21v-6h6v6" />
+              <path d="M10 10h4" />
             </svg>
           </div>
           <div>
             <div class="flex items-center gap-2">
               <span class="font-extrabold tracking-tight text-lg leading-none">SARAS <span class="text-accent-500">009</span></span>
-              <span id="conn-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Terhubung GAS</span>
+              <span id="conn-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Belum Terhubung
+              </span>
             </div>
             <p class="text-[11px] text-navy-200 font-medium leading-tight mt-0.5">SMP Negeri 9 Malang</p>
           </div>
@@ -979,7 +167,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         <!-- Desktop Navigation -->
         <nav class="hidden lg:flex items-center gap-1" id="desktop-nav">
-          <button data-nav="landing" onclick="navigateTo('landing')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-colors hover:bg-white/10 bg-white/15 text-accent-300">
+          <button data-nav="landing" onclick="navigateTo('landing')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-colors hover:bg-white/10">
             <i class="fa-solid fa-house mr-1.5 text-xs"></i>Beranda
           </button>
           <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-colors hover:bg-white/10">
@@ -1004,13 +192,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </button>
 
           <!-- Setup GAS Button -->
-          <button onclick="openSetupModal()" title="Konfigurasi Google Apps Script &amp; Database" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors border border-white/10">
+          <button onclick="openSetupModal()" title="Konfigurasi Google Apps Script & Database" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors border border-white/10">
             <i class="fa-solid fa-database text-accent-400"></i>
             <span>Integrasi GAS</span>
           </button>
 
           <!-- Settings Menu Button -->
-          <button onclick="openSettingsModal()" title="Pengaturan &amp; Unduh index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors border border-white/10">
+          <button onclick="openSettingsModal()" title="Pengaturan & Unduh index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors border border-white/10">
             <i class="fa-solid fa-gear text-accent-400"></i>
             <span class="hidden md:inline">Pengaturan</span>
           </button>
@@ -1047,10 +235,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <i class="fa-solid fa-rotate-left w-5 text-accent-400"></i> Pengembalian Barang
       </button>
       <button onclick="openSetupModal(); toggleMobileMenu(false)" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 flex items-center gap-2.5 text-accent-300">
-        <i class="fa-solid fa-database w-5"></i> Integrasi &amp; Setup GAS
+        <i class="fa-solid fa-database w-5"></i> Integrasi & Setup GAS
       </button>
       <button onclick="openSettingsModal(); toggleMobileMenu(false)" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 flex items-center gap-2.5 text-accent-300">
-        <i class="fa-solid fa-gear w-5"></i> Pengaturan &amp; Unduh index.html
+        <i class="fa-solid fa-gear w-5"></i> Pengaturan & Unduh index.html
       </button>
     </div>
   </header>
@@ -1060,7 +248,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   ====================================================================== -->
   <main class="flex-1">
     <!-- Connection Status Alert Banner -->
-    <div id="unconfigured-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 no-print hidden">
+    <div id="unconfigured-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 no-print">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-amber-900">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-circle-info text-amber-600"></i>
@@ -1124,7 +312,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               </div>
 
               <div class="flex gap-2">
-                <input id="quick-track-input" type="text" placeholder="Contoh: ADU-2026... / PJM-2026..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-navy-950/70 border border-white/20 text-white placeholder-navy-300 text-xs sm:text-sm font-mono focus:outline-none focus:border-accent-400">
+                <input id="quick-track-input" type="text" placeholder="Contoh: ADU-2026... / PJM-2026..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-navy-950/70 border border-white/20 text-white placeholder-navy-300 text-xs sm:text-sm font-mono focus:outline-none focus:border-accent-400" />
                 <button onclick="quickTrackTransaction()" class="px-4 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-500 text-white font-bold text-xs sm:text-sm shrink-0 transition-colors">
                   Cek
                 </button>
@@ -1217,7 +405,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
             <span class="w-7 h-7 rounded-lg bg-accent-600 text-white font-bold text-xs flex items-center justify-center">04</span>
-            <h4 class="font-bold text-sm text-navy-900">Selesai &amp; Terdokumentasi</h4>
+            <h4 class="font-bold text-sm text-navy-900">Selesai & Terdokumentasi</h4>
             <p class="text-xs text-slate-600">Status diperbarui real-time pada dashboard dan tersimpan aman untuk laporan sekolah.</p>
           </div>
         </div>
@@ -1234,7 +422,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <p class="text-xs sm:text-sm text-slate-500">Ringkasan data real-time dari Google Spreadsheet SMP Negeri 9 Malang.</p>
         </div>
         <div class="flex items-center gap-2">
-          <span id="last-sync-text" class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200">Sinkron: 20.16.36</span>
+          <span id="last-sync-text" class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200">Belum sinkron</span>
           <button onclick="syncAllData(true)" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold flex items-center gap-1.5">
             <i class="fa-solid fa-rotate"></i> Perbarui Data
           </button>
@@ -1313,13 +501,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
           <h3 class="font-bold text-sm sm:text-base text-navy-900 mb-4">Grafik Pengaduan Sarpras per Bulan</h3>
           <div class="h-64">
-            <canvas id="chart-pengaduan" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;" width="0"></canvas>
+            <canvas id="chart-pengaduan"></canvas>
           </div>
         </div>
         <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-          <h3 class="font-bold text-sm sm:text-base text-navy-900 mb-4">Status Peminjaman &amp; Pengembalian</h3>
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 mb-4">Status Peminjaman & Pengembalian</h3>
           <div class="h-64">
-            <canvas id="chart-peminjaman" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;" width="0"></canvas>
+            <canvas id="chart-peminjaman"></canvas>
           </div>
         </div>
       </div>
@@ -1330,21 +518,21 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <h3 class="font-bold text-sm text-navy-900 flex items-center gap-2">
             <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Pengaduan Terbaru
           </h3>
-          <div id="dash-recent-adu" class="space-y-2.5 text-xs"><p class="text-slate-400 text-center py-6">Belum ada data pengaduan.</p></div>
+          <div id="dash-recent-adu" class="space-y-2.5 text-xs"></div>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
           <h3 class="font-bold text-sm text-navy-900 flex items-center gap-2">
             <i class="fa-solid fa-hand-holding-box text-sky-600"></i> Peminjaman Terbaru
           </h3>
-          <div id="dash-recent-pjm" class="space-y-2.5 text-xs"><p class="text-slate-400 text-center py-6">Belum ada data peminjaman.</p></div>
+          <div id="dash-recent-pjm" class="space-y-2.5 text-xs"></div>
         </div>
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
           <h3 class="font-bold text-sm text-navy-900 flex items-center gap-2">
             <i class="fa-solid fa-clock-rotate-left text-accent-600"></i> Aktivitas Terbaru
           </h3>
-          <div id="dash-recent-logs" class="space-y-2.5 text-xs"><p class="text-slate-400 text-center py-6">Belum ada aktivitas tercatat.</p></div>
+          <div id="dash-recent-logs" class="space-y-2.5 text-xs"></div>
         </div>
       </div>
     </section>
@@ -1355,12 +543,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <section id="view-pengaduan" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-extrabold text-navy-900">Pengaduan Sarana &amp; Prasarana</h2>
+          <h2 class="text-2xl font-extrabold text-navy-900">Pengaduan Sarana & Prasarana</h2>
           <p class="text-xs sm:text-sm text-slate-500">Sampaikan kendala fasilitas sekolah atau pantau tindak lanjut pengaduan.</p>
         </div>
         <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200 shadow-sm">
           <button id="tab-adu-form" onclick="switchSubTab('adu', 'form')" class="px-4 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white">Formulir Pengaduan</button>
-          <button id="tab-adu-cek" onclick="switchSubTab('adu', 'cek')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900">Cek Tiket &amp; Riwayat</button>
+          <button id="tab-adu-cek" onclick="switchSubTab('adu', 'cek')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900">Cek Tiket & Riwayat</button>
         </div>
       </div>
 
@@ -1370,22 +558,22 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">ID Pengaduan (Otomatis)</label>
-              <input type="text" value="Dihasilkan otomatis saat dikirim" readonly="" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-500 font-mono">
+              <input type="text" value="Dihasilkan otomatis saat dikirim" readonly class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-500 font-mono" />
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Tanggal Pengaduan</label>
-              <input id="adu-tanggal" type="text" readonly="" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 font-semibold">
+              <input id="adu-tanggal" type="text" readonly class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 font-semibold" />
             </div>
           </div>
 
           <div class="grid sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Nama Pelapor <span class="text-rose-600">*</span></label>
-              <input id="adu-nama" type="text" required="" placeholder="Nama lengkap pelapor" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none">
+              <input id="adu-nama" type="text" required placeholder="Nama lengkap pelapor" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Jabatan / Status <span class="text-rose-600">*</span></label>
-              <select id="adu-jabatan" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-navy-700 focus:outline-none">
+              <select id="adu-jabatan" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-navy-700 focus:outline-none">
                 <option value="Guru">Guru</option>
                 <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
                 <option value="Lainnya">Lainnya</option>
@@ -1393,18 +581,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Nomor HP / WhatsApp (Opsional)</label>
-              <input id="adu-hp" type="tel" placeholder="08xxxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none">
+              <input id="adu-hp" type="tel" placeholder="08xxxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none" />
             </div>
           </div>
 
           <div class="grid sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Lokasi Pengaduan <span class="text-rose-600">*</span></label>
-              <input id="adu-lokasi" type="text" required="" placeholder="Contoh: Ruang Kelas 8B / Lab IPA" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none">
+              <input id="adu-lokasi" type="text" required placeholder="Contoh: Ruang Kelas 8B / Lab IPA" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Kategori Pengaduan <span class="text-rose-600">*</span></label>
-              <select id="adu-kategori" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-navy-700 focus:outline-none">
+              <select id="adu-kategori" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-navy-700 focus:outline-none">
                 <option value="Kerusakan barang">Kerusakan barang</option>
                 <option value="Kerusakan ruang kelas">Kerusakan ruang kelas</option>
                 <option value="Kerusakan fasilitas umum">Kerusakan fasilitas umum</option>
@@ -1416,9 +604,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Tingkat Prioritas <span class="text-rose-600">*</span></label>
-              <select id="adu-prioritas" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-navy-700 focus:outline-none">
+              <select id="adu-prioritas" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-navy-700 focus:outline-none">
                 <option value="Rendah">Rendah</option>
-                <option value="Sedang" selected="">Sedang</option>
+                <option value="Sedang" selected>Sedang</option>
                 <option value="Tinggi">Tinggi</option>
                 <option value="Darurat">Darurat</option>
               </select>
@@ -1427,18 +615,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
           <div>
             <label class="block text-xs font-bold text-navy-900 mb-1">Nama Barang / Fasilitas <span class="text-rose-600">*</span></label>
-            <input id="adu-barang" type="text" required="" placeholder="Contoh: Proyektor LCD Epson / Pintu Kelas / Lampu" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none">
+            <input id="adu-barang" type="text" required placeholder="Contoh: Proyektor LCD Epson / Pintu Kelas / Lampu" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none" />
           </div>
 
           <div>
             <label class="block text-xs font-bold text-navy-900 mb-1">Deskripsi Permasalahan <span class="text-rose-600">*</span></label>
-            <textarea id="adu-deskripsi" rows="3" required="" placeholder="Jelaskan kondisi kerusakan atau kendala secara detail..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none"></textarea>
+            <textarea id="adu-deskripsi" rows="3" required placeholder="Jelaskan kondisi kerusakan atau kendala secara detail..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-navy-700 focus:outline-none"></textarea>
           </div>
 
           <div>
             <label class="block text-xs font-bold text-navy-900 mb-1">Upload Foto Bukti Kerusakan (Opsional, Maks 3MB)</label>
-            <input id="adu-foto" type="file" accept="image/*" onchange="previewImage(this, 'adu-foto-preview')" class="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-navy-50 file:text-navy-800 hover:file:bg-navy-100">
-            <img id="adu-foto-preview" alt="Pratinjau foto bukti" class="hidden mt-3 max-h-44 rounded-xl border border-slate-200 object-cover">
+            <input id="adu-foto" type="file" accept="image/*" onchange="previewImage(this, 'adu-foto-preview')" class="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-navy-50 file:text-navy-800 hover:file:bg-navy-100" />
+            <img id="adu-foto-preview" alt="Pratinjau foto bukti" class="hidden mt-3 max-h-44 rounded-xl border border-slate-200 object-cover" />
           </div>
 
           <div class="pt-2 flex justify-end">
@@ -1455,7 +643,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-3">
           <h3 class="font-bold text-sm sm:text-base text-navy-900">Cek Status Berdasarkan Nomor Tiket</h3>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="search-adu-ticket" type="text" placeholder="Masukkan Nomor Tiket (contoh: ADU-20261204-1234)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono">
+            <input id="search-adu-ticket" type="text" placeholder="Masukkan Nomor Tiket (contoh: ADU-20261204-1234)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
             <button onclick="searchComplaintByTicket()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">Cari Tiket</button>
           </div>
           <div id="search-adu-result" class="hidden p-4 rounded-xl bg-navy-50 border border-navy-100"></div>
@@ -1464,7 +652,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 class="font-bold text-sm sm:text-base text-navy-900">Riwayat Pengaduan Sarpras</h3>
-            <input id="filter-public-adu" type="text" oninput="renderPublicComplaints()" placeholder="Cari ID, lokasi, barang, status..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:w-64">
+            <input id="filter-public-adu" type="text" oninput="renderPublicComplaints()" placeholder="Cari ID, lokasi, barang, status..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:w-64" />
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
@@ -1473,13 +661,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                   <th class="py-3 px-3">ID Tiket</th>
                   <th class="py-3 px-3">Tanggal</th>
                   <th class="py-3 px-3">Pelapor</th>
-                  <th class="py-3 px-3">Fasilitas &amp; Lokasi</th>
+                  <th class="py-3 px-3">Fasilitas & Lokasi</th>
                   <th class="py-3 px-3">Prioritas</th>
                   <th class="py-3 px-3">Status</th>
                   <th class="py-3 px-3">Catatan Sarpras</th>
                 </tr>
               </thead>
-              <tbody id="table-public-adu" class="divide-y divide-slate-100"><tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data pengaduan ditemukan.</td></tr></tbody>
+              <tbody id="table-public-adu" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
@@ -1497,7 +685,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
         <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200 shadow-sm">
           <button id="tab-pjm-form" onclick="switchSubTab('pjm', 'form')" class="px-4 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white">Formulir Peminjaman</button>
-          <button id="tab-pjm-riwayat" onclick="switchSubTab('pjm', 'riwayat')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900">Stok &amp; Riwayat Peminjaman</button>
+          <button id="tab-pjm-riwayat" onclick="switchSubTab('pjm', 'riwayat')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900">Stok & Riwayat Peminjaman</button>
         </div>
       </div>
 
@@ -1507,11 +695,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="grid sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Nama Peminjam <span class="text-rose-600">*</span></label>
-              <input id="pjm-nama" type="text" required="" placeholder="Nama lengkap peminjam" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <input id="pjm-nama" type="text" required placeholder="Nama lengkap peminjam" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Jabatan / Status <span class="text-rose-600">*</span></label>
-              <select id="pjm-jabatan" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <select id="pjm-jabatan" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
                 <option value="Guru">Guru</option>
                 <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
                 <option value="Pembina Ekstrakurikuler">Pembina Ekstrakurikuler</option>
@@ -1520,18 +708,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Nomor HP / WhatsApp <span class="text-rose-600">*</span></label>
-              <input id="pjm-hp" type="tel" required="" placeholder="08xxxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <input id="pjm-hp" type="tel" required placeholder="08xxxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
           </div>
 
           <div class="grid sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-navy-900 mb-1">Pilih Barang Inventaris <span class="text-rose-600">*</span></label>
-              <select id="pjm-barang-select" required="" onchange="onSelectInventoryItem()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"><option value="">-- Pilih Barang dari Database Inventaris --</option></select>
+              <select id="pjm-barang-select" required onchange="onSelectInventoryItem()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="">-- Pilih Barang dari Database Inventaris --</option>
+              </select>
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Jumlah Pinjam <span class="text-rose-600">*</span></label>
-              <input id="pjm-jumlah" type="number" min="1" value="1" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <input id="pjm-jumlah" type="number" min="1" value="1" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
           </div>
 
@@ -1554,26 +744,26 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="grid sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Ruang / Lokasi Penggunaan <span class="text-rose-600">*</span></label>
-              <input id="pjm-lokasi" type="text" required="" placeholder="Contoh: Aula Sekolah / Lapangan" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <input id="pjm-lokasi" type="text" required placeholder="Contoh: Aula Sekolah / Lapangan" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Tanggal Peminjaman <span class="text-rose-600">*</span></label>
-              <input id="pjm-tgl-pinjam" type="date" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <input id="pjm-tgl-pinjam" type="date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Rencana Pengembalian <span class="text-rose-600">*</span></label>
-              <input id="pjm-tgl-kembali" type="date" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <input id="pjm-tgl-kembali" type="date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Keperluan Peminjaman <span class="text-rose-600">*</span></label>
-              <input id="pjm-keperluan" type="text" required="" placeholder="Contoh: Kegiatan Rapat Wali Murid / Pembelajaran" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <input id="pjm-keperluan" type="text" required placeholder="Contoh: Kegiatan Rapat Wali Murid / Pembelajaran" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Keterangan Tambahan (Opsional)</label>
-              <input id="pjm-keterangan" type="text" placeholder="Catatan tambahan jika ada" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <input id="pjm-keterangan" type="text" placeholder="Catatan tambahan jika ada" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
           </div>
 
@@ -1603,7 +793,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                   <th class="py-2.5 px-3">Kondisi</th>
                 </tr>
               </thead>
-              <tbody id="table-public-inv" class="divide-y divide-slate-100"><tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data inventaris.</td></tr></tbody>
+              <tbody id="table-public-inv" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
@@ -1616,13 +806,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <tr class="border-b border-slate-200 bg-slate-50 text-navy-900">
                   <th class="py-2.5 px-3">ID Peminjaman</th>
                   <th class="py-2.5 px-3">Peminjam</th>
-                  <th class="py-2.5 px-3">Barang &amp; Lokasi</th>
+                  <th class="py-2.5 px-3">Barang & Lokasi</th>
                   <th class="py-2.5 px-3">Jadwal</th>
                   <th class="py-2.5 px-3">Status</th>
                   <th class="py-2.5 px-3">Bukti</th>
                 </tr>
               </thead>
-              <tbody id="table-public-pjm" class="divide-y divide-slate-100"><tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data peminjaman.</td></tr></tbody>
+              <tbody id="table-public-pjm" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
@@ -1644,12 +834,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <form id="form-pengembalian" onsubmit="handleSubmitPengembalian(event)" class="space-y-4">
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Cari Cepat ID Peminjaman / Nama Peminjam</label>
-              <input id="kbl-search-id" type="text" oninput="populateReturnDropdown()" placeholder="Ketik ID PJM-... atau nama peminjam..." class="w-full px-4 py-2 rounded-xl border border-slate-300 text-xs">
+              <input id="kbl-search-id" type="text" oninput="populateReturnDropdown()" placeholder="Ketik ID PJM-... atau nama peminjam..." class="w-full px-4 py-2 rounded-xl border border-slate-300 text-xs" />
             </div>
 
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Pilih Transaksi Peminjaman Aktif <span class="text-rose-600">*</span></label>
-              <select id="kbl-select-pjm" required="" onchange="onSelectLoanForReturn()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"><option value="">-- Pilih Transaksi Aktif Sedang Dipinjam --</option></select>
+              <select id="kbl-select-pjm" required onchange="onSelectLoanForReturn()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="">-- Pilih Transaksi Aktif Sedang Dipinjam --</option>
+              </select>
             </div>
 
             <!-- Auto-filled Loan Details -->
@@ -1665,18 +857,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <div class="grid sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-navy-900 mb-1">Tanggal Pengembalian Aktual <span class="text-rose-600">*</span></label>
-                <input id="kbl-tanggal" type="date" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+                <input id="kbl-tanggal" type="date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-navy-900 mb-1">Jumlah Dikembalikan <span class="text-rose-600">*</span></label>
-                <input id="kbl-jumlah" type="number" min="1" value="1" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+                <input id="kbl-jumlah" type="number" min="1" value="1" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
             </div>
 
             <div class="grid sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-navy-900 mb-1">Kondisi Barang <span class="text-rose-600">*</span></label>
-                <select id="kbl-kondisi" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <select id="kbl-kondisi" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
                   <option value="Baik">Baik (Kembali ke stok layak pakai)</option>
                   <option value="Rusak Ringan">Rusak Ringan (Perlu perbaikan)</option>
                   <option value="Rusak Berat">Rusak Berat</option>
@@ -1685,7 +877,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               </div>
               <div>
                 <label class="block text-xs font-bold text-navy-900 mb-1">Nama Petugas Penerima <span class="text-rose-600">*</span></label>
-                <input id="kbl-petugas" type="text" required="" placeholder="Nama petugas sarpras penerima" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+                <input id="kbl-petugas" type="text" required placeholder="Nama petugas sarpras penerima" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
             </div>
 
@@ -1696,8 +888,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             <div>
               <label class="block text-xs font-bold text-navy-900 mb-1">Foto Kondisi Barang (Opsional)</label>
-              <input id="kbl-foto" type="file" accept="image/*" onchange="previewImage(this, 'kbl-foto-preview')" class="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-navy-50 file:text-navy-800">
-              <img id="kbl-foto-preview" alt="Pratinjau foto pengembalian" class="hidden mt-2 max-h-36 rounded-xl border border-slate-200 object-cover">
+              <input id="kbl-foto" type="file" accept="image/*" onchange="previewImage(this, 'kbl-foto-preview')" class="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-navy-50 file:text-navy-800" />
+              <img id="kbl-foto-preview" alt="Pratinjau foto pengembalian" class="hidden mt-2 max-h-36 rounded-xl border border-slate-200 object-cover" />
             </div>
 
             <div class="pt-2 flex justify-end">
@@ -1717,7 +909,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <i class="fa-solid fa-print mr-1"></i> Cetak
             </button>
           </div>
-          <div id="list-public-kbl" class="space-y-3 text-xs max-h-[540px] overflow-y-auto pr-1"><p class="text-slate-400 text-center py-8">Belum ada riwayat pengembalian.</p></div>
+          <div id="list-public-kbl" class="space-y-3 text-xs max-h-[540px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -1742,7 +934,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <button id="admtab-adu" onclick="switchAdminTab('adu')" class="adm-tab shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-navy-900 text-white">Kelola Pengaduan</button>
         <button id="admtab-pjm" onclick="switchAdminTab('pjm')" class="adm-tab shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">Verifikasi Peminjaman</button>
         <button id="admtab-inv" onclick="switchAdminTab('inv')" class="adm-tab shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">Data Inventaris</button>
-        <button id="admtab-lap" onclick="switchAdminTab('lap')" class="adm-tab shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">Laporan PDF &amp; Excel</button>
+        <button id="admtab-lap" onclick="switchAdminTab('lap')" class="adm-tab shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">Laporan PDF & Excel</button>
         <button id="admtab-usr" onclick="switchAdminTab('usr')" class="adm-tab shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">Manajemen Akun</button>
         <button id="admtab-log" onclick="switchAdminTab('log')" class="adm-tab shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">Log Aktivitas</button>
       </div>
@@ -1750,7 +942,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <!-- Admin Panel 1: Kelola Pengaduan -->
       <div id="admpanel-adu" class="adm-panel bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
         <div class="grid sm:grid-cols-5 gap-2">
-          <input id="adm-f-adu-q" type="text" oninput="renderAdminComplaints()" placeholder="Cari ID, pelapor, lokasi, barang..." class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-300 text-xs">
+          <input id="adm-f-adu-q" type="text" oninput="renderAdminComplaints()" placeholder="Cari ID, pelapor, lokasi, barang..." class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
           <select id="adm-f-adu-kat" onchange="renderAdminComplaints()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
             <option value="">Semua Kategori</option>
             <option value="Kerusakan barang">Kerusakan barang</option>
@@ -1771,7 +963,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <option value="Ditolak">Ditolak</option>
           </select>
           <div class="flex gap-1.5">
-            <input id="adm-f-adu-tgl" type="date" onchange="renderAdminComplaints()" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            <input id="adm-f-adu-tgl" type="date" onchange="renderAdminComplaints()" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
             <button onclick="resetAdminAduFilter()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">Reset</button>
           </div>
         </div>
@@ -1780,9 +972,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-200 bg-slate-50 text-navy-900">
-                <th class="py-3 px-3">ID &amp; Tanggal</th>
-                <th class="py-3 px-3">Pelapor &amp; Kontak</th>
-                <th class="py-3 px-3">Lokasi &amp; Detail</th>
+                <th class="py-3 px-3">ID & Tanggal</th>
+                <th class="py-3 px-3">Pelapor & Kontak</th>
+                <th class="py-3 px-3">Lokasi & Detail</th>
                 <th class="py-3 px-3">Prioritas</th>
                 <th class="py-3 px-3">Status</th>
                 <th class="py-3 px-3">Aksi</th>
@@ -1796,7 +988,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <!-- Admin Panel 2: Verifikasi Peminjaman -->
       <div id="admpanel-pjm" class="adm-panel hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
         <div class="grid sm:grid-cols-3 gap-2">
-          <input id="adm-f-pjm-q" type="text" oninput="renderAdminLoans()" placeholder="Cari ID, peminjam, nama barang..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs">
+          <input id="adm-f-pjm-q" type="text" oninput="renderAdminLoans()" placeholder="Cari ID, peminjam, nama barang..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
           <select id="adm-f-pjm-status" onchange="renderAdminLoans()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
             <option value="">Semua Status</option>
             <option value="Menunggu Persetujuan">Menunggu Persetujuan</option>
@@ -1806,16 +998,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <option value="Selesai">Selesai</option>
             <option value="Ditolak">Ditolak</option>
           </select>
-          <input id="adm-f-pjm-tgl" type="date" onchange="renderAdminLoans()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs">
+          <input id="adm-f-pjm-tgl" type="date" onchange="renderAdminLoans()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-200 bg-slate-50 text-navy-900">
-                <th class="py-3 px-3">ID &amp; Pengajuan</th>
+                <th class="py-3 px-3">ID & Pengajuan</th>
                 <th class="py-3 px-3">Peminjam</th>
-                <th class="py-3 px-3">Barang &amp; Keperluan</th>
+                <th class="py-3 px-3">Barang & Keperluan</th>
                 <th class="py-3 px-3">Jadwal</th>
                 <th class="py-3 px-3">Status</th>
                 <th class="py-3 px-3">Aksi</th>
@@ -1844,7 +1036,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <th class="py-3 px-3">Dipinjam</th>
                 <th class="py-3 px-3">Tersedia</th>
                 <th class="py-3 px-3">Kondisi</th>
-                <th class="py-3 px-3">Tahun &amp; Ruang</th>
+                <th class="py-3 px-3">Tahun & Ruang</th>
                 <th class="py-3 px-3">Aksi</th>
               </tr>
             </thead>
@@ -1856,7 +1048,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <!-- Admin Panel 4: Laporan PDF & Excel -->
       <div id="admpanel-lap" class="adm-panel hidden bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
         <div>
-          <h3 class="font-bold text-base text-navy-900">Cetak &amp; Unduh Laporan Resmi Sarpras</h3>
+          <h3 class="font-bold text-base text-navy-900">Cetak & Unduh Laporan Resmi Sarpras</h3>
           <p class="text-xs text-slate-500">Laporan dilengkapi kop resmi SMP Negeri 9 Malang dan kolom tanda tangan pengesahan.</p>
         </div>
         <div class="grid sm:grid-cols-3 gap-4">
@@ -1874,11 +1066,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
           <div>
             <label class="block text-xs font-bold text-navy-900 mb-1">Dari Tanggal (Opsional)</label>
-            <input id="rep-start" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs">
+            <input id="rep-start" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-bold text-navy-900 mb-1">Sampai Tanggal (Opsional)</label>
-            <input id="rep-end" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs">
+            <input id="rep-end" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
         </div>
         <div class="flex flex-wrap gap-3">
@@ -1894,7 +1086,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <!-- Admin Panel 5: Manajemen Akun -->
       <div id="admpanel-usr" class="adm-panel hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="font-bold text-sm sm:text-base text-navy-900">Daftar Akun Petugas &amp; Admin</h3>
+          <h3 class="font-bold text-sm sm:text-base text-navy-900">Daftar Akun Petugas & Admin</h3>
           <button onclick="openUserModal()" class="px-4 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-bold">
             <i class="fa-solid fa-user-plus mr-1"></i> Tambah Akun
           </button>
@@ -1926,7 +1118,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <th class="py-2.5 px-3">Pengguna</th>
                 <th class="py-2.5 px-3">Modul</th>
                 <th class="py-2.5 px-3">ID Transaksi</th>
-                <th class="py-2.5 px-3">Aktivitas &amp; Keterangan</th>
+                <th class="py-2.5 px-3">Aktivitas & Keterangan</th>
               </tr>
             </thead>
             <tbody id="adm-table-logs" class="divide-y divide-slate-100"></tbody>
@@ -1979,11 +1171,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Username</label>
-          <input id="login-user" type="text" required="" placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          <input id="login-user" type="text" required placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Password</label>
-          <input id="login-pass" type="password" required="" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          <input id="login-pass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-sm">Masuk Panel Admin</button>
       </form>
@@ -1998,7 +1190,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <button onclick="closeModal('modal-edit-adu')" class="text-navy-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleAdminUpdateComplaint(event)" class="p-6 space-y-4">
-        <input id="edit-adu-id" type="hidden">
+        <input id="edit-adu-id" type="hidden" />
         <div id="edit-adu-summary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"></div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Status Pengaduan</label>
@@ -2028,25 +1220,25 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <button onclick="closeModal('modal-edit-pjm')" class="text-navy-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleAdminUpdateLoan(event)" class="p-6 space-y-4">
-        <input id="edit-pjm-id" type="hidden">
+        <input id="edit-pjm-id" type="hidden" />
         <div id="edit-pjm-summary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"></div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Tindakan / Status Baru</label>
           <select id="edit-pjm-action" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
             <option value="Disetujui">Disetujui (Menunggu Pengambilan)</option>
-            <option value="Sedang Dipinjam">Serahkan Barang (Sedang Dipinjam &amp; Kurangi Stok)</option>
+            <option value="Sedang Dipinjam">Serahkan Barang (Sedang Dipinjam & Kurangi Stok)</option>
             <option value="Ditolak">Tolak Permohonan</option>
           </select>
         </div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Petugas Penyerah</label>
-          <input id="edit-pjm-petugas" type="text" required="" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          <input id="edit-pjm-petugas" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Catatan Persetujuan / Penolakan</label>
           <textarea id="edit-pjm-note" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-sm">Simpan &amp; Proses</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-sm">Simpan & Proses</button>
       </form>
     </div>
   </div>
@@ -2055,24 +1247,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <div id="modal-inv" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
-        <h3 id="modal-inv-title" class="font-bold text-base hidden">Tambah Barang Inventaris</h3>
+        <h3 id="modal-inv-title" class="font-bold text-base">Tambah Barang Inventaris</h3>
         <button onclick="closeModal('modal-inv')" class="text-navy-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleSaveInventory(event)" class="p-6 space-y-3">
-        <input id="inv-mode" type="hidden" value="add">
+        <input id="inv-mode" type="hidden" value="add" />
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-navy-900 mb-1">Kode Barang</label>
-            <input id="inv-kode" type="text" required="" placeholder="INV-001" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono">
+            <input id="inv-kode" type="text" required placeholder="INV-001" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
           </div>
           <div>
             <label class="block text-xs font-bold text-navy-900 mb-1">Jumlah Total</label>
-            <input id="inv-total" type="number" min="1" required="" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            <input id="inv-total" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Nama Barang</label>
-          <input id="inv-nama" type="text" required="" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+          <input id="inv-nama" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </div>
         <div class="grid grid-cols-3 gap-3">
           <div>
@@ -2085,19 +1277,46 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
           <div>
             <label class="block text-xs font-bold text-navy-900 mb-1">Tahun</label>
-            <input id="inv-tahun" type="number" required="" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            <input id="inv-tahun" type="number" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-bold text-navy-900 mb-1">Ruang</label>
-            <input id="inv-ruang" type="text" required="" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            <input id="inv-ruang" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Keterangan</label>
-          <input id="inv-ket" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+          <input id="inv-ket" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-xs">Simpan Inventaris</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus Inventaris -->
+  <div id="modal-confirm-delete" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-rose-600 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation"></i> Konfirmasi Hapus Barang
+        </h3>
+        <button onclick="closeModal('modal-confirm-delete')" class="text-rose-100 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input id="del-inv-kode" type="hidden" />
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Apakah Anda yakin ingin menghapus barang inventaris berikut secara permanen dari Google Spreadsheet?
+        </p>
+        <div id="del-inv-summary" class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs space-y-1 text-navy-900"></div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-confirm-delete')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
+            Batal
+          </button>
+          <button type="button" onclick="handleConfirmDeleteInventory()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition-colors flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> Ya, Hapus
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2111,15 +1330,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <form onsubmit="handleSaveUser(event)" class="p-6 space-y-3">
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Nama Lengkap</label>
-          <input id="usr-nama" type="text" required="" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+          <input id="usr-nama" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Username</label>
-          <input id="usr-username" type="text" required="" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+          <input id="usr-username" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Password</label>
-          <input id="usr-password" type="password" required="" minlength="6" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+          <input id="usr-password" type="password" required minlength="6" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </div>
         <div>
           <label class="block text-xs font-bold text-navy-900 mb-1">Role</label>
@@ -2155,7 +1374,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <!-- =====================================================================
        MODAL: PENGATURAN APLIKASI & UNDUH INDEX.HTML
   ====================================================================== -->
-  <div id="modal-settings" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print hidden">
+  <div id="modal-settings" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
@@ -2178,7 +1397,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <i class="fa-solid fa-user-lock"></i>
             </div>
             <div class="flex-1">
-              <h4 class="font-bold text-navy-900 text-sm">Ubah Username &amp; Password Admin</h4>
+              <h4 class="font-bold text-navy-900 text-sm">Ubah Username & Password Admin</h4>
               <p class="text-xs text-slate-600 mt-0.5">
                 Akun awal sistem: <code class="font-mono font-bold text-navy-900 bg-white px-1.5 py-0.5 rounded border border-slate-200">admin</code> / <code class="font-mono font-bold text-navy-900 bg-white px-1.5 py-0.5 rounded border border-slate-200">saras009</code>. Segera ganti demi keamanan.
               </p>
@@ -2198,26 +1417,26 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <div class="grid sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-bold text-navy-900 mb-1">Username Baru <span class="text-rose-600">*</span></label>
-                <input id="set-new-username" type="text" required="" minlength="3" placeholder="Username baru" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <input id="set-new-username" type="text" required minlength="3" placeholder="Username baru" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-navy-900 mb-1">Password Saat Ini <span class="text-rose-600">*</span></label>
-                <input id="set-curr-password" type="password" required="" placeholder="Password lama" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <input id="set-curr-password" type="password" required placeholder="Password lama" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
               </div>
             </div>
             <div class="grid sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-bold text-navy-900 mb-1">Password Baru (Min. 6 karakter)</label>
-                <input id="set-new-password" type="password" minlength="6" placeholder="Kosongkan jika tetap" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <input id="set-new-password" type="password" minlength="6" placeholder="Kosongkan jika tetap" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-navy-900 mb-1">Konfirmasi Password Baru</label>
-                <input id="set-confirm-password" type="password" minlength="6" placeholder="Ulangi password baru" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <input id="set-confirm-password" type="password" minlength="6" placeholder="Ulangi password baru" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
               </div>
             </div>
             <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2">
               <i class="fa-solid fa-floppy-disk text-accent-400"></i>
-              <span>Simpan Username &amp; Password Baru</span>
+              <span>Simpan Username & Password Baru</span>
             </button>
           </form>
         </div>
@@ -2235,7 +1454,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
 
           <label class="flex items-center gap-2 text-xs text-navy-900 bg-white/80 px-3 py-2 rounded-xl border border-accent-200/80 cursor-pointer">
-            <input id="setting-embed-gas" type="checkbox" checked="" class="rounded text-accent-600 focus:ring-accent-500">
+            <input id="setting-embed-gas" type="checkbox" checked class="rounded text-accent-600 focus:ring-accent-500" />
             <span>Sematkan URL Google Apps Script yang tersimpan ke dalam <strong>index.html</strong></span>
           </label>
 
@@ -2252,7 +1471,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <span class="w-9 h-9 rounded-xl bg-navy-100 text-navy-700 flex items-center justify-center"><i class="fa-solid fa-database"></i></span>
               <div>
                 <p class="text-xs font-bold text-navy-900">Konfigurasi Google Apps Script</p>
-                <p class="text-[11px] text-slate-500">Atur URL Web App &amp; salin kode backend Code.gs</p>
+                <p class="text-[11px] text-slate-500">Atur URL Web App & salin kode backend Code.gs</p>
               </div>
             </div>
             <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
@@ -2276,12 +1495,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <!-- =====================================================================
        MODAL: KONFIGURASI GOOGLE APPS SCRIPT, KODE BACKEND & PANDUAN
   ====================================================================== -->
-  <div id="modal-setup" class="fixed inset-0 bg-navy-950/70 backdrop-blur-sm z-50 items-center justify-center p-3 sm:p-6 no-print hidden">
+  <div id="modal-setup" class="fixed inset-0 bg-navy-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-6 no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
         <div>
           <h3 class="font-extrabold text-base sm:text-lg flex items-center gap-2">
-            <i class="fa-solid fa-database text-accent-400"></i> Integrasi Google Spreadsheet &amp; Backend GAS
+            <i class="fa-solid fa-database text-accent-400"></i> Integrasi Google Spreadsheet & Backend GAS
           </h3>
           <p class="text-xs text-navy-200">Konfigurasi koneksi nyata, kode backend Code.gs lengkap, dan panduan deployment.</p>
         </div>
@@ -2297,26 +1516,26 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </h4>
           <p class="text-xs text-slate-600">Tempelkan URL hasil deployment Google Apps Script (berakhiran <code class="font-mono">/exec</code>) untuk menghubungkan aplikasi ini ke Google Spreadsheet SMP Negeri 9 Malang.</p>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="setup-gas-url" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-mono">
+            <input id="setup-gas-url" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-mono" />
             <button onclick="saveAndTestGasUrl()" class="px-5 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-bold shrink-0">
-              <i class="fa-solid fa-plug mr-1"></i> Simpan &amp; Uji Koneksi
+              <i class="fa-solid fa-plug mr-1"></i> Simpan & Uji Koneksi
             </button>
           </div>
-          <div id="setup-test-status" class="text-xs font-bold text-emerald-600">Berhasil terhubung! Spreadsheet: "Database SARAS 009" (Server aktif).</div>
+          <div id="setup-test-status" class="text-xs font-medium"></div>
         </div>
 
         <!-- Step 2: Panduan Instalasi -->
         <div class="space-y-2">
           <h4 class="font-bold text-navy-900 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs flex items-center justify-center">2</span>
-            Panduan Instalasi &amp; Deployment Google Apps Script
+            Panduan Instalasi & Deployment Google Apps Script
           </h4>
           <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200 leading-relaxed">
             <li>Buat Google Spreadsheet baru di Google Drive (misal: <strong>Database SARAS 009 - SMPN 9 Malang</strong>).</li>
             <li>Buka menu <strong>Ekstensi (Extensions) → Apps Script</strong>.</li>
             <li>Hapus seluruh kode default di file <code>Code.gs</code>, lalu salin dan tempelkan kode lengkap <strong>Code.gs</strong> di bawah ini.</li>
             <li>(Opsional) Jika ingin menggunakan folder Drive khusus untuk foto, isi <code>DRIVE_FOLDER_ID</code> di bagian atas skrip; jika dikosongkan, sistem otomatis membuat folder <code>SARAS_009_FOTO</code>.</li>
-            <li>Klik <strong>Simpan (Ctrl+S)</strong>, pilih fungsi <code>setupDatabase</code> pada dropdown toolbar, lalu klik <strong>Jalankan (Run)</strong> dan berikan izin akses (Authorize). Ini otomatis membuat 6 Sheet (<code>INVENTARIS</code>, <code>PENGADUAN</code>, <code>PEMINJAMAN</code>, <code>PENGEMBALIAN</code>, <code>USERS</code>, <code>LOG_AKTIVITAS</code>) beserta header &amp; akun admin default.</li>
+            <li>Klik <strong>Simpan (Ctrl+S)</strong>, pilih fungsi <code>setupDatabase</code> pada dropdown toolbar, lalu klik <strong>Jalankan (Run)</strong> dan berikan izin akses (Authorize). Ini otomatis membuat 6 Sheet (<code>INVENTARIS</code>, <code>PENGADUAN</code>, <code>PEMINJAMAN</code>, <code>PENGEMBALIAN</code>, <code>USERS</code>, <code>LOG_AKTIVITAS</code>) beserta header & akun admin default.</li>
             <li>Klik tombol <strong>Terapkan (Deploy) → Deployment Baru (New deployment)</strong> → Pilih jenis <strong>Aplikasi Web (Web app)</strong>.</li>
             <li>Atur <em>Jalankan sebagai (Execute as)</em>: <strong>Saya (Me)</strong> dan <em>Yang memiliki akses (Who has access)</em>: <strong>Siapa saja (Anyone)</strong>.</li>
             <li>Klik <strong>Terapkan (Deploy)</strong>, salin <strong>URL Aplikasi Web</strong>, lalu tempelkan pada kolom Langkah 1 di atas.</li>
@@ -2334,549 +1553,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <i class="fa-solid fa-copy mr-1"></i> Salin Kode Code.gs
             </button>
           </div>
-          <pre id="gas-code-display" class="bg-navy-950 text-emerald-300 p-4 rounded-2xl text-[11px] font-mono overflow-x-auto max-h-72 leading-relaxed border border-navy-800">/**
- * ============================================================================
- * SARAS 009 - BACKEND API (Google Apps Script)
- * SMP Negeri 9 Malang
- * Database: Google Spreadsheet (6 Sheets) | Media: Google Drive
- * ============================================================================
- */
-
-// Opsional: Isi Spreadsheet ID jika skrip berdiri sendiri (standalone).
-// Kosongkan jika skrip dibuat langsung dari menu Ekstensi -&gt; Apps Script di Spreadsheet.
-const SPREADSHEET_ID = '';
-
-// Opsional: Isi Folder ID Google Drive untuk menyimpan foto bukti.
-// Jika kosong, sistem otomatis membuat folder "SARAS_009_FOTO".
-const DRIVE_FOLDER_ID = '';
-
-const SHEETS = {
-  INVENTARIS: 'INVENTARIS',
-  PENGADUAN: 'PENGADUAN',
-  PEMINJAMAN: 'PEMINJAMAN',
-  PENGEMBALIAN: 'PENGEMBALIAN',
-  USERS: 'USERS',
-  LOG: 'LOG_AKTIVITAS'
-};
-
-function getSS() {
-  return SPREADSHEET_ID
-    ? SpreadsheetApp.openById(SPREADSHEET_ID)
-    : SpreadsheetApp.getActiveSpreadsheet();
-}
-
-/**
- * JALANKAN FUNGSI INI SEKALI SAAT INSTALASI PERTAMA!
- * Membuat 6 Sheet sesuai spesifikasi, header rapi, dan akun admin default.
- */
-function setupDatabase() {
-  const ss = getSS();
-  const structure = {
-    INVENTARIS: ['Kode Barang','Nama Barang','Jumlah Barang','Jumlah Dipinjam','Jumlah Tersedia','Kondisi','Tahun Pengadaan','Ruang','Keterangan'],
-    PENGADUAN: ['ID Pengaduan','Timestamp','Nama Pelapor','Jabatan','Nomor HP','Lokasi','Kategori','Nama Barang','Deskripsi','Link Foto','Prioritas','Status','Catatan Admin','Tanggal Selesai'],
-    PEMINJAMAN: ['ID Peminjaman','Timestamp','Nama Peminjam','Jabatan','Nomor HP','Nama Barang','Kode Barang','Jumlah','Lokasi Penggunaan','Tanggal Pinjam','Rencana Kembali','Keperluan','Status','Persetujuan Admin','Petugas Penyerah'],
-    PENGEMBALIAN: ['ID Pengembalian','ID Peminjaman','Tanggal Pengembalian','Nama Peminjam','Nama Barang','Jumlah Dipinjam','Jumlah Dikembalikan','Kondisi Barang','Catatan','Link Foto','Petugas Penerima','Status Pengembalian'],
-    USERS: ['ID Pengguna','Nama','Username','Password Hash','Role','Status Akun'],
-    LOG_AKTIVITAS: ['ID Aktivitas','Timestamp','Pengguna','Aktivitas','Modul','ID Transaksi','Keterangan']
-  };
-
-  Object.keys(structure).forEach(name =&gt; {
-    let sheet = ss.getSheetByName(name);
-    if (!sheet) sheet = ss.insertSheet(name);
-    if (sheet.getLastRow() === 0) {
-      const headers = structure[name];
-      sheet.appendRow(headers);
-      const headerRange = sheet.getRange(1, 1, 1, headers.length);
-      headerRange.setBackground('#0f2342').setFontColor('#ffffff').setFontWeight('bold');
-      sheet.setFrozenRows(1);
-    }
-  });
-
-  // Buat akun admin default jika sheet USERS masih kosong (Username: admin | Password: saras009)
-  const userSheet = ss.getSheetByName(SHEETS.USERS);
-  if (userSheet.getLastRow() &lt;= 1) {
-    const salt = Utilities.getUuid().slice(0, 12);
-    const hash = salt + ':' + sha256(salt + 'saras009');
-    userSheet.appendRow(['USR-001', 'Admin Sarpras SMPN 9', 'admin', hash, 'ADMIN', 'Aktif']);
-  }
-
-  Logger.log('Setup Database SARAS 009 Selesai!');
-}
-
-function doGet() {
-  return jsonResponse({
-    success: true,
-    message: 'API SARAS 009 SMP Negeri 9 Malang aktif.',
-    data: { spreadsheetName: getSS().getName() }
-  });
-}
-
-function doPost(e) {
-  try {
-    const req = JSON.parse(e.postData.contents);
-    const action = req.action;
-    const data = req.data || {};
-    const token = req.token || '';
-
-    switch (action) {
-      case 'ping':
-        return jsonResponse({ success: true, data: { spreadsheetName: getSS().getName() } });
-      case 'getPublicData':
-        return jsonResponse({ success: true, data: getPublicData() });
-      case 'submitComplaint':
-        return jsonResponse({ success: true, data: submitComplaint(data) });
-      case 'submitLoan':
-        return jsonResponse({ success: true, data: submitLoan(data) });
-      case 'submitReturn':
-        return jsonResponse({ success: true, data: submitReturn(data) });
-      case 'loginAdmin':
-        return jsonResponse({ success: true, data: loginAdmin(data) });
-
-      // --- ENDPOINT KHUSUS ADMIN (WAJIB TOKEN VALID) ---
-      case 'getAdminData': {
-        requireAdmin(token);
-        return jsonResponse({ success: true, data: getAdminData() });
-      }
-      case 'updateComplaint': {
-        const admin = requireAdmin(token);
-        return jsonResponse({ success: true, data: updateComplaint(data, admin) });
-      }
-      case 'processLoan': {
-        const admin = requireAdmin(token);
-        return jsonResponse({ success: true, data: processLoan(data, admin) });
-      }
-      case 'saveInventory': {
-        const admin = requireAdmin(token);
-        return jsonResponse({ success: true, data: saveInventory(data, admin) });
-      }
-      case 'createUser': {
-        const admin = requireAdmin(token);
-        return jsonResponse({ success: true, data: createUser(data, admin) });
-      }
-      case 'updateCredentials': {
-        const admin = requireAdmin(token);
-        return jsonResponse({ success: true, data: updateCredentials(data, admin) });
-      }
-      default:
-        throw new Error('Action tidak dikenali: ' + action);
-    }
-  } catch (err) {
-    return jsonResponse({
-      success: false,
-      code: err.code || 'ERROR',
-      message: err.message || String(err)
-    });
-  }
-}
-
-function jsonResponse(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-/* =========================== KEAMANAN &amp; AUTH =========================== */
-function sha256(input) {
-  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, input, Utilities.Charset.UTF_8);
-  return bytes.map(b =&gt; ('0' + ((b &lt; 0 ? b + 256 : b).toString(16))).slice(-2)).join('');
-}
-
-function loginAdmin(data) {
-  const rows = getSheetRows(SHEETS.USERS);
-  const user = rows.find(r =&gt; String(r[2]).toLowerCase() === String(data.username || '').toLowerCase());
-  if (!user) throw new Error('Username atau password salah.');
-  if (user[5] !== 'Aktif') throw new Error('Akun tidak aktif.');
-
-  const stored = String(user[3]);
-  const parts = stored.split(':');
-  const expected = parts[0] + ':' + sha256(parts[0] + String(data.password || ''));
-  if (stored !== expected) throw new Error('Username atau password salah.');
-
-  const token = Utilities.getUuid();
-  const session = { id: user[0], nama: user[1], username: user[2], role: user[4], token };
-  CacheService.getScriptCache().put('TOKEN_' + token, JSON.stringify(session), 21600); // 6 jam
-  logActivity(session.nama, 'Login Admin', 'AUTH', session.id, 'Berhasil masuk panel admin');
-  return session;
-}
-
-function requireAdmin(token) {
-  if (!token) {
-    const e = new Error('Sesi admin tidak valid. Silakan login kembali.');
-    e.code = 'UNAUTHORIZED';
-    throw e;
-  }
-  const raw = CacheService.getScriptCache().get('TOKEN_' + token);
-  if (!raw) {
-    const e = new Error('Sesi admin telah berakhir. Silakan login kembali.');
-    e.code = 'UNAUTHORIZED';
-    throw e;
-  }
-  return JSON.parse(raw);
-}
-
-/* =========================== DATA FETCHERS =========================== */
-function getSheetRows(name) {
-  const sheet = getSS().getSheetByName(name);
-  if (!sheet || sheet.getLastRow() &lt;= 1) return [];
-  return sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
-}
-
-function mapInventaris(rows) {
-  return rows.map(r =&gt; ({
-    kodeBarang: String(r[0]), namaBarang: String(r[1]),
-    jumlahBarang: Number(r[2] || 0), jumlahDipinjam: Number(r[3] || 0), jumlahTersedia: Number(r[4] || 0),
-    kondisi: String(r[5]), tahunPengadaan: String(r[6]), ruang: String(r[7]), keterangan: String(r[8] || '')
-  }));
-}
-
-function mapPengaduan(rows, includePrivate) {
-  return rows.map(r =&gt; ({
-    id: String(r[0]), timestamp: formatIso(r[1]), namaPelapor: String(r[2]), jabatan: String(r[3]),
-    noHp: includePrivate ? String(r[4] || '') : '',
-    lokasi: String(r[5]), kategori: String(r[6]), namaBarang: String(r[7]), deskripsi: String(r[8]),
-    linkFoto: String(r[9] || ''), prioritas: String(r[10]), status: String(r[11]),
-    catatanAdmin: String(r[12] || ''), tanggalSelesai: formatIso(r[13])
-  })).reverse();
-}
-
-function mapPeminjaman(rows, includePrivate) {
-  return rows.map(r =&gt; ({
-    id: String(r[0]), timestamp: formatIso(r[1]), namaPeminjam: String(r[2]), jabatan: String(r[3]),
-    noHp: includePrivate ? String(r[4] || '') : '',
-    namaBarang: String(r[5]), kodeBarang: String(r[6]), jumlah: Number(r[7] || 0),
-    lokasiPenggunaan: String(r[8]), tanggalPinjam: formatYmd(r[9]), rencanaKembali: formatYmd(r[10]),
-    keperluan: String(r[11]), status: String(r[12]), persetujuanAdmin: String(r[13] || ''), petugasPenyerah: String(r[14] || '')
-  })).reverse();
-}
-
-function mapPengembalian(rows) {
-  return rows.map(r =&gt; ({
-    id: String(r[0]), idPeminjaman: String(r[1]), tanggalPengembalian: formatYmd(r[2]),
-    namaPeminjam: String(r[3]), namaBarang: String(r[4]), jumlahDipinjam: Number(r[5] || 0),
-    jumlahDikembalikan: Number(r[6] || 0), kondisiBarang: String(r[7]), catatan: String(r[8] || ''),
-    linkFoto: String(r[9] || ''), petugasPenerima: String(r[10]), statusPengembalian: String(r[11])
-  })).reverse();
-}
-
-function mapLogs(rows) {
-  return rows.map(r =&gt; ({
-    id: String(r[0]), timestamp: formatIso(r[1]), pengguna: String(r[2]),
-    aktivitas: String(r[3]), modul: String(r[4]), idTransaksi: String(r[5]), keterangan: String(r[6] || '')
-  })).reverse();
-}
-
-function getPublicData() {
-  return {
-    inventaris: mapInventaris(getSheetRows(SHEETS.INVENTARIS)),
-    pengaduan: mapPengaduan(getSheetRows(SHEETS.PENGADUAN), false),
-    peminjaman: mapPeminjaman(getSheetRows(SHEETS.PEMINJAMAN), false),
-    pengembalian: mapPengembalian(getSheetRows(SHEETS.PENGEMBALIAN)),
-    logs: mapLogs(getSheetRows(SHEETS.LOG)).slice(0, 15)
-  };
-}
-
-function getAdminData() {
-  const users = getSheetRows(SHEETS.USERS).map(r =&gt; ({
-    id: String(r[0]), nama: String(r[1]), username: String(r[2]), role: String(r[4]), statusAkun: String(r[5])
-  }));
-  return {
-    inventaris: mapInventaris(getSheetRows(SHEETS.INVENTARIS)),
-    pengaduan: mapPengaduan(getSheetRows(SHEETS.PENGADUAN), true),
-    peminjaman: mapPeminjaman(getSheetRows(SHEETS.PEMINJAMAN), true),
-    pengembalian: mapPengembalian(getSheetRows(SHEETS.PENGEMBALIAN)),
-    users,
-    logs: mapLogs(getSheetRows(SHEETS.LOG)).slice(0, 200)
-  };
-}
-
-/* =========================== TRANSAKSI &amp; LOCKSERVICE =========================== */
-function withLock(fn) {
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(15000)) throw new Error('Server sedang sibuk memproses transaksi lain. Silakan coba lagi.');
-  try {
-    return fn();
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function uploadPhotoToDrive(base64, mime, fileName) {
-  if (!base64) return '';
-  let folder;
-  if (DRIVE_FOLDER_ID) {
-    folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
-  } else {
-    const folders = DriveApp.getFoldersByName('SARAS_009_FOTO');
-    folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('SARAS_009_FOTO');
-  }
-  const blob = Utilities.newBlob(Utilities.base64Decode(base64), mime || 'image/jpeg', fileName || ('foto_' + Date.now() + '.jpg'));
-  const file = folder.createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return file.getUrl();
-}
-
-function generateId(prefix) {
-  const d = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyyMMdd');
-  const rnd = Math.floor(1000 + Math.random() * 9000);
-  return prefix + '-' + d + '-' + rnd;
-}
-
-function submitComplaint(data) {
-  return withLock(() =&gt; {
-    if (!data.namaPelapor || !data.lokasi || !data.kategori || !data.namaBarang || !data.deskripsi) {
-      throw new Error('Semua kolom wajib pengaduan harus diisi.');
-    }
-    const id = generateId('ADU');
-    const now = new Date();
-    const photoUrl = uploadPhotoToDrive(data.photoBase64, data.photoMime, id + '_' + (data.photoName || 'bukti.jpg'));
-    const sheet = getSS().getSheetByName(SHEETS.PENGADUAN);
-    sheet.appendRow([
-      id, now, data.namaPelapor, data.jabatan, data.noHp || '', data.lokasi,
-      data.kategori, data.namaBarang, data.deskripsi, photoUrl, data.prioritas || 'Sedang',
-      'Menunggu Verifikasi', '', ''
-    ]);
-    logActivity(data.namaPelapor, 'Kirim Pengaduan', 'PENGADUAN', id, data.namaBarang + ' di ' + data.lokasi);
-    return { id, timestamp: now.toISOString(), linkFoto: photoUrl };
-  });
-}
-
-function updateComplaint(data, admin) {
-  return withLock(() =&gt; {
-    const sheet = getSS().getSheetByName(SHEETS.PENGADUAN);
-    const rows = getSheetRows(SHEETS.PENGADUAN);
-    const idx = rows.findIndex(r =&gt; String(r[0]) === data.id);
-    if (idx === -1) throw new Error('Data pengaduan tidak ditemukan.');
-    const rowNum = idx + 2;
-    sheet.getRange(rowNum, 12).setValue(data.status);
-    sheet.getRange(rowNum, 13).setValue(data.catatanAdmin || '');
-    if (data.status === 'Selesai') {
-      sheet.getRange(rowNum, 14).setValue(new Date());
-    }
-    logActivity(admin.nama, 'Update Status Pengaduan: ' + data.status, 'PENGADUAN', data.id, data.catatanAdmin || '');
-    return { id: data.id, status: data.status };
-  });
-}
-
-function submitLoan(data) {
-  return withLock(() =&gt; {
-    const invRows = getSheetRows(SHEETS.INVENTARIS);
-    const item = invRows.find(r =&gt; String(r[0]) === data.kodeBarang);
-    if (!item) throw new Error('Barang inventaris tidak ditemukan.');
-    const tersedia = Number(item[4] || 0);
-    const qty = Number(data.jumlah || 0);
-    if (qty &lt;= 0 || qty &gt; tersedia) {
-      throw new Error('Stok tersedia tidak mencukupi. Tersedia: ' + tersedia + ' unit.');
-    }
-    const id = generateId('PJM');
-    const now = new Date();
-    const sheet = getSS().getSheetByName(SHEETS.PEMINJAMAN);
-    sheet.appendRow([
-      id, now, data.namaPeminjam, data.jabatan, data.noHp, item[1], item[0],
-      qty, data.lokasiPenggunaan, data.tanggalPinjam, data.rencanaKembali,
-      data.keperluan + (data.keterangan ? ' (' + data.keterangan + ')' : ''),
-      'Menunggu Persetujuan', '', ''
-    ]);
-    logActivity(data.namaPeminjam, 'Ajukan Peminjaman', 'PEMINJAMAN', id, item[1] + ' (' + qty + ' unit)');
-    return { id, timestamp: now.toISOString() };
-  });
-}
-
-function processLoan(data, admin) {
-  return withLock(() =&gt; {
-    const pjmSheet = getSS().getSheetByName(SHEETS.PEMINJAMAN);
-    const pjmRows = getSheetRows(SHEETS.PEMINJAMAN);
-    const idx = pjmRows.findIndex(r =&gt; String(r[0]) === data.id);
-    if (idx === -1) throw new Error('Transaksi peminjaman tidak ditemukan.');
-    const loan = pjmRows[idx];
-    const rowNum = idx + 2;
-
-    // Jika barang diserahkan, periksa stok lagi di server dan kurangi stok tersedia
-    if (data.newStatus === 'Sedang Dipinjam' &amp;&amp; loan[12] !== 'Sedang Dipinjam') {
-      const invSheet = getSS().getSheetByName(SHEETS.INVENTARIS);
-      const invRows = getSheetRows(SHEETS.INVENTARIS);
-      const invIdx = invRows.findIndex(r =&gt; String(r[0]) === String(loan[6]));
-      if (invIdx === -1) throw new Error('Kode barang tidak ditemukan di sheet INVENTARIS.');
-      const invRowNum = invIdx + 2;
-      const dipinjam = Number(invRows[invIdx][3] || 0);
-      const tersedia = Number(invRows[invIdx][4] || 0);
-      const qty = Number(loan[7] || 0);
-      if (qty &gt; tersedia) throw new Error('Stok tidak mencukupi saat penyerahan! Sisa tersedia: ' + tersedia);
-      invSheet.getRange(invRowNum, 4).setValue(dipinjam + qty);
-      invSheet.getRange(invRowNum, 5).setValue(tersedia - qty);
-    }
-
-    pjmSheet.getRange(rowNum, 13).setValue(data.newStatus);
-    pjmSheet.getRange(rowNum, 14).setValue(data.note || '');
-    if (data.petugasPenyerah) pjmSheet.getRange(rowNum, 15).setValue(data.petugasPenyerah);
-
-    logActivity(admin.nama, 'Proses Peminjaman: ' + data.newStatus, 'PEMINJAMAN', data.id, data.note || '');
-    return { id: data.id, status: data.newStatus };
-  });
-}
-
-function submitReturn(data) {
-  return withLock(() =&gt; {
-    const pjmSheet = getSS().getSheetByName(SHEETS.PEMINJAMAN);
-    const pjmRows = getSheetRows(SHEETS.PEMINJAMAN);
-    const pjmIdx = pjmRows.findIndex(r =&gt; String(r[0]) === data.idPeminjaman);
-    if (pjmIdx === -1) throw new Error('ID Peminjaman tidak ditemukan.');
-    const loan = pjmRows[pjmIdx];
-    const totalPinjam = Number(loan[7] || 0);
-
-    const kblRows = getSheetRows(SHEETS.PENGEMBALIAN);
-    const alreadyReturned = kblRows
-      .filter(r =&gt; String(r[1]) === data.idPeminjaman)
-      .reduce((acc, r) =&gt; acc + Number(r[6] || 0), 0);
-
-    const qtyKembali = Number(data.jumlahDikembalikan || 0);
-    const sisa = totalPinjam - alreadyReturned;
-    if (qtyKembali &lt;= 0 || qtyKembali &gt; sisa) {
-      throw new Error('Jumlah pengembalian tidak valid. Sisa belum kembali: ' + sisa + ' unit.');
-    }
-
-    // Update stok INVENTARIS:
-    // Hanya kondisi "Baik" yang kembali ke Jumlah Tersedia.
-    // Barang rusak/hilang mengurangi Jumlah Dipinjam tapi TIDAK menambah stok layak pakai.
-    const invSheet = getSS().getSheetByName(SHEETS.INVENTARIS);
-    const invRows = getSheetRows(SHEETS.INVENTARIS);
-    const invIdx = invRows.findIndex(r =&gt; String(r[0]) === String(loan[6]));
-    if (invIdx !== -1) {
-      const invRowNum = invIdx + 2;
-      const dipinjam = Math.max(0, Number(invRows[invIdx][3] || 0) - qtyKembali);
-      let tersedia = Number(invRows[invIdx][4] || 0);
-      if (data.kondisiBarang === 'Baik') {
-        tersedia += qtyKembali;
-      }
-      invSheet.getRange(invRowNum, 4).setValue(dipinjam);
-      invSheet.getRange(invRowNum, 5).setValue(tersedia);
-    }
-
-    const newTotalReturned = alreadyReturned + qtyKembali;
-    const statusAkhir = newTotalReturned &gt;= totalPinjam ? 'Selesai' : 'Menunggu Pengembalian';
-    pjmSheet.getRange(pjmIdx + 2, 13).setValue(statusAkhir);
-
-    const id = generateId('KBL');
-    const photoUrl = uploadPhotoToDrive(data.photoBase64, data.photoMime, id + '_kembali.jpg');
-    const kblSheet = getSS().getSheetByName(SHEETS.PENGEMBALIAN);
-    kblSheet.appendRow([
-      id, loan[0], data.tanggalPengembalian, loan[2], loan[5], totalPinjam,
-      qtyKembali, data.kondisiBarang, data.catatan || '', photoUrl,
-      data.petugasPenerima, statusAkhir
-    ]);
-
-    logActivity(data.petugasPenerima, 'Catat Pengembalian (' + data.kondisiBarang + ')', 'PENGEMBALIAN', id, loan[5] + ' (' + qtyKembali + ' unit)');
-    return { id, statusPengembalian: statusAkhir };
-  });
-}
-
-function saveInventory(data, admin) {
-  return withLock(() =&gt; {
-    const sheet = getSS().getSheetByName(SHEETS.INVENTARIS);
-    const rows = getSheetRows(SHEETS.INVENTARIS);
-    const idx = rows.findIndex(r =&gt; String(r[0]) === data.kodeBarang);
-
-    if (data.mode === 'edit' &amp;&amp; idx !== -1) {
-      const rowNum = idx + 2;
-      const dipinjam = Number(rows[idx][3] || 0);
-      const tersedia = Math.max(0, Number(data.jumlahBarang) - dipinjam);
-      sheet.getRange(rowNum, 2, 1, 8).setValues([[
-        data.namaBarang, data.jumlahBarang, dipinjam, tersedia,
-        data.kondisi, data.tahunPengadaan, data.ruang, data.keterangan || ''
-      ]]);
-      logActivity(admin.nama, 'Edit Inventaris', 'INVENTARIS', data.kodeBarang, data.namaBarang);
-    } else {
-      if (idx !== -1) throw new Error('Kode barang sudah terdaftar.');
-      sheet.appendRow([
-        data.kodeBarang, data.namaBarang, data.jumlahBarang, 0, data.jumlahBarang,
-        data.kondisi, data.tahunPengadaan, data.ruang, data.keterangan || ''
-      ]);
-      logActivity(admin.nama, 'Tambah Inventaris', 'INVENTARIS', data.kodeBarang, data.namaBarang);
-    }
-    return { kodeBarang: data.kodeBarang };
-  });
-}
-
-function createUser(data, admin) {
-  return withLock(() =&gt; {
-    const sheet = getSS().getSheetByName(SHEETS.USERS);
-    const rows = getSheetRows(SHEETS.USERS);
-    if (rows.some(r =&gt; String(r[2]).toLowerCase() === String(data.username).toLowerCase())) {
-      throw new Error('Username sudah digunakan.');
-    }
-    const id = 'USR-' + String(rows.length + 1).padStart(3, '0');
-    const salt = Utilities.getUuid().slice(0, 12);
-    const hash = salt + ':' + sha256(salt + String(data.password));
-    sheet.appendRow([id, data.nama, data.username, hash, data.role || 'PETUGAS', 'Aktif']);
-    logActivity(admin.nama, 'Tambah Akun Pengguna', 'USERS', id, data.username);
-    return { id };
-  });
-}
-
-function updateCredentials(data, admin) {
-  return withLock(() =&gt; {
-    const sheet = getSS().getSheetByName(SHEETS.USERS);
-    const rows = getSheetRows(SHEETS.USERS);
-    const idx = rows.findIndex(r =&gt; String(r[0]) === String(admin.id));
-    if (idx === -1) throw new Error('Data akun admin tidak ditemukan.');
-
-    const userRow = rows[idx];
-    const stored = String(userRow[3]);
-    const parts = stored.split(':');
-    const expectedOld = parts[0] + ':' + sha256(parts[0] + String(data.currentPassword || ''));
-    if (stored !== expectedOld) {
-      throw new Error('Password saat ini salah.');
-    }
-
-    const newUsername = String(data.newUsername || '').trim();
-    if (!newUsername || newUsername.length &lt; 3) {
-      throw new Error('Username baru minimal 3 karakter.');
-    }
-
-    const duplicate = rows.some((r, rIdx) =&gt; rIdx !== idx &amp;&amp; String(r[2]).toLowerCase() === newUsername.toLowerCase());
-    if (duplicate) {
-      throw new Error('Username "' + newUsername + '" sudah digunakan akun lain.');
-    }
-
-    const rowNum = idx + 2;
-    sheet.getRange(rowNum, 3).setValue(newUsername);
-
-    if (data.newPassword) {
-      if (String(data.newPassword).length &lt; 6) {
-        throw new Error('Password baru minimal 6 karakter.');
-      }
-      const newSalt = Utilities.getUuid().slice(0, 12);
-      const newHash = newSalt + ':' + sha256(newSalt + String(data.newPassword));
-      sheet.getRange(rowNum, 4).setValue(newHash);
-    }
-
-    const updatedSession = {
-      id: admin.id,
-      nama: admin.nama,
-      username: newUsername,
-      role: admin.role,
-      token: admin.token
-    };
-    CacheService.getScriptCache().put('TOKEN_' + admin.token, JSON.stringify(updatedSession), 21600);
-    logActivity(admin.nama, 'Ubah Username/Password Admin', 'USERS', admin.id, 'Username diperbarui menjadi ' + newUsername);
-    return updatedSession;
-  });
-}
-
-function logActivity(user, aktivitas, modul, txId, keterangan) {
-  const sheet = getSS().getSheetByName(SHEETS.LOG);
-  if (!sheet) return;
-  sheet.appendRow([generateId('LOG'), new Date(), user || 'Sistem', aktivitas, modul, txId || '-', keterangan || '']);
-}
-
-function formatIso(val) {
-  if (!val) return '';
-  return val instanceof Date ? val.toISOString() : String(val);
-}
-
-function formatYmd(val) {
-  if (!val) return '';
-  if (val instanceof Date) return Utilities.formatDate(val, 'Asia/Jakarta', 'yyyy-MM-dd');
-  return String(val).substring(0, 10);
-}</pre>
+          <pre id="gas-code-display" class="bg-navy-950 text-emerald-300 p-4 rounded-2xl text-[11px] font-mono overflow-x-auto max-h-72 leading-relaxed border border-navy-800"></pre>
         </div>
       </div>
     </div>
@@ -2901,7 +1578,7 @@ function formatYmd(val) {
     const SESSION_KEY = 'SARAS009_ADMIN_SESSION';
 
     // Administrator dapat mengisi default URL di bawah ini setelah deployment agar semua guru otomatis terhubung
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxXrDFUI8p6EGHEPt4IKOb_p9RYt92uKvNadoXgE_rwjgGc52wEkWaLiwuh5lpUv-w_yA/exec';
+    const DEFAULT_GAS_URL = '';
 
     const appState = {
       gasUrl: localStorage.getItem(CONFIG_KEY) || DEFAULT_GAS_URL,
@@ -4096,8 +2773,15 @@ function formatYmd(val) {
           <td class="py-3 px-3 text-emerald-600 font-bold">${x.jumlahTersedia}</td>
           <td class="py-3 px-3">${escapeHtml(x.kondisi)}</td>
           <td class="py-3 px-3">${escapeHtml(x.tahunPengadaan)} • ${escapeHtml(x.ruang)}</td>
-          <td class="py-3 px-3">
-            <button onclick="openInventoryModal('${escapeHtml(x.kodeBarang)}')" class="text-navy-700 hover:text-accent-600 font-bold mr-2">Edit</button>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="openInventoryModal('${escapeHtml(x.kodeBarang)}')" class="px-2.5 py-1 rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-800 font-bold text-[11px] transition-colors">
+                <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+              </button>
+              <button onclick="openDeleteInventoryModal('${escapeHtml(x.kodeBarang)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] transition-colors">
+                <i class="fa-solid fa-trash-can mr-1"></i>Hapus
+              </button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -4147,6 +2831,41 @@ function formatYmd(val) {
         });
         closeModal('modal-inv');
         showToast('Data inventaris berhasil disimpan.', 'success');
+        await syncAllData(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function openDeleteInventoryModal(kode) {
+      const item = appState.inventaris.find(x => x.kodeBarang === kode);
+      if (!item) return;
+
+      if (Number(item.jumlahDipinjam) > 0) {
+        showToast(`Barang "${item.namaBarang}" tidak dapat dihapus karena masih ada ${item.jumlahDipinjam} unit yang sedang dipinjam.`, 'warning');
+        return;
+      }
+
+      document.getElementById('del-inv-kode').value = item.kodeBarang;
+      document.getElementById('del-inv-summary').innerHTML = `
+        <p><strong>Kode Barang:</strong> <span class="font-mono">${escapeHtml(item.kodeBarang)}</span></p>
+        <p><strong>Nama Barang:</strong> ${escapeHtml(item.namaBarang)}</p>
+        <p><strong>Stok & Lokasi:</strong> ${item.jumlahBarang} unit (${escapeHtml(item.ruang || '-')})</p>
+      `;
+      openModal('modal-confirm-delete');
+    }
+
+    async function handleConfirmDeleteInventory() {
+      const kodeBarang = document.getElementById('del-inv-kode').value;
+      if (!kodeBarang) return;
+
+      try {
+        showLoader('Menghapus barang inventaris dari Spreadsheet...');
+        await apiRequest('deleteInventory', { kodeBarang });
+        closeModal('modal-confirm-delete');
+        showToast('Barang inventaris berhasil dihapus.', 'success');
         await syncAllData(false);
       } catch (err) {
         showToast(err.message, 'error');
@@ -4605,6 +3324,10 @@ function doPost(e) {
         const admin = requireAdmin(token);
         return jsonResponse({ success: true, data: saveInventory(data, admin) });
       }
+      case 'deleteInventory': {
+        const admin = requireAdmin(token);
+        return jsonResponse({ success: true, data: deleteInventory(data, admin) });
+      }
       case 'createUser': {
         const admin = requireAdmin(token);
         return jsonResponse({ success: true, data: createUser(data, admin) });
@@ -4951,6 +3674,26 @@ function saveInventory(data, admin) {
   });
 }
 
+function deleteInventory(data, admin) {
+  return withLock(() => {
+    const sheet = getSS().getSheetByName(SHEETS.INVENTARIS);
+    const rows = getSheetRows(SHEETS.INVENTARIS);
+    const idx = rows.findIndex(r => String(r[0]) === String(data.kodeBarang));
+    if (idx === -1) throw new Error('Barang inventaris tidak ditemukan.');
+
+    const dipinjam = Number(rows[idx][3] || 0);
+    if (dipinjam > 0) {
+      throw new Error('Tidak dapat menghapus barang yang sedang dipinjam (' + dipinjam + ' unit aktif).');
+    }
+
+    const namaBarang = String(rows[idx][1] || '');
+    const rowNum = idx + 2;
+    sheet.deleteRow(rowNum);
+    logActivity(admin.nama, 'Hapus Inventaris', 'INVENTARIS', data.kodeBarang, namaBarang);
+    return { kodeBarang: data.kodeBarang };
+  });
+}
+
 function createUser(data, admin) {
   return withLock(() => {
     const sheet = getSS().getSheetByName(SHEETS.USERS);
@@ -5034,5 +3777,5 @@ function formatYmd(val) {
   return String(val).substring(0, 10);
 }`;
   </script>
-
-</body></html>
+</body>
+</html>
